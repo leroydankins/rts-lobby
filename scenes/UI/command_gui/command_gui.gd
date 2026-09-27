@@ -1,9 +1,10 @@
-class_name CmdGUI
+class_name CommandGUI
 extends Control
 
 signal command_pressed(cmd: Dictionary);
 
 var game: GameScene
+var player_data_manager: PlayerDataManager;
 @onready var texture_rect: TextureRect = $TextureRect
 @onready var button: Button = $Button
 @onready var command_info_container: PanelContainer = $CommandInfoContainer
@@ -23,31 +24,47 @@ var cost: Array = [];
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	var _null_var : int
 	#may want to rework this to not have every single freaking node reference the game scene fuckin hell dude
 	game = get_tree().get_first_node_in_group("game")
-	var _null_var : int = button.pressed.connect(on_button);
+	player_data_manager = game.player_data_manager;
+	_null_var = hover_timer.timeout.connect(on_hover_timeout);
+	_null_var = mouse_entered.connect(on_mouse_enter);
+	_null_var = mouse_exited.connect(on_mouse_exit);
+	_null_var = button.pressed.connect(on_button);
+	_null_var = player_data_manager.data_updated.connect(on_data_updated)
 	texture_rect.hide();
 	button.disabled = true;
 	hotkey_container.hide();
 	command_info_container.hide();
-	mouse_entered.connect(on_mouse_enter);
-	mouse_exited.connect(on_mouse_exit);
-	hover_timer.timeout.connect(on_hover_timeout);
-	pass # Replace with function body.
 
-func _process(_delta: float) ->void:
-	if(!cost.is_empty()):
-		var local_dict: Dictionary = game.player_data_manager.player_dict[game.player_data_manager.local_id];
-		var resources: Array = [local_dict[PlayerDataManager.MINERAL_KEY], local_dict[PlayerDataManager.GAS_KEY]];
-		if (cost[0] > resources[0] || cost[1] > resources[1]):
-			button.disabled = true;
-		else:
-			button.disabled = false;
+
+
+#func _process(_delta: float) ->void:
+	#if(!visible):
+		#return;
+	## Live updating to see if the player can afford cost of building
+	## Perhaps move this to be a signal that it connects to? Player updateed signal?
+	#if(!cost.is_empty()):
+		#var local_dict: Dictionary = game.player_data_manager.player_dict[game.player_data_manager.local_id];
+		#var resources: Array = [local_dict[PlayerDataManager.MINERAL_KEY], local_dict[PlayerDataManager.GAS_KEY]];
+		#if (cost[0] > resources[0] || cost[1] > resources[1]):
+			#button.disabled = true;
+		#else:
+			#button.disabled = false;
 
 func update_data(p_cmd_dict: Dictionary) -> void:
+	var local_id: int = player_data_manager.local_id
+	var cmd_desc: String
+	var cmd_name: String
+	var player_data: Dictionary = player_data_manager.player_dict[local_id]
+	var player_minerals: int = player_data[PlayerDataManager.MINERAL_KEY]
+	var player_gas: int = player_data[PlayerDataManager.GAS_KEY]
+
 	cmd_dict = p_cmd_dict
-	var cmd_desc: String = cmd_dict["description"];
-	var cmd_name: String = cmd_dict["name"];
+	cmd_desc = cmd_dict["description"];
+	cmd_name = cmd_dict["name"];
+
 	if cmd_dict.has("sprite_path"):
 		var texture: Texture2D = load(cmd_dict["sprite_path"]);
 		texture_rect.texture = texture;
@@ -59,12 +76,17 @@ func update_data(p_cmd_dict: Dictionary) -> void:
 		cost = cmd_dict["cost"];
 		cost_label.text = "Cost: %s Minerals, %s Gas" % [cost[0],cost[1]]
 		cost_label.show();
+		if (cost[0] > player_minerals || cost[1] > player_gas):
+			button.disabled = true;
+		else:
+			button.disabled = false;
 	else:
 		cost = [];
 		cost_label.hide();
+		button.disabled = false;
 	command_name.text = cmd_name;
 	command_description.text = cmd_desc;
-	button.disabled = false;
+
 
 func clear_data() -> void:
 	cmd_dict = {};
@@ -72,6 +94,8 @@ func clear_data() -> void:
 	hotkey_container.hide();
 	hotkey_label.text = "";
 	command_info_container.hide();
+	cost_label.text = "";
+	cost_label.hide();
 	command_description.text = "";
 	command_name.text = "";
 	button.disabled = true;
@@ -102,3 +126,15 @@ func on_button() -> void:
 	if (cmd_dict.is_empty()):
 		return;
 	command_pressed.emit(cmd_dict);
+
+func on_data_updated(player_id: int, player_dict: Dictionary) ->void:
+	# only update CommandGUI if it is local player's data
+	if (player_id != player_data_manager.local_id):
+		return;
+	if(!cost.is_empty()):
+		var player_minerals: int = player_dict[PlayerDataManager.MINERAL_KEY]
+		var player_gas: int = player_dict[PlayerDataManager.GAS_KEY]
+		if (cost[0] > player_minerals || cost[1] > player_gas):
+			button.disabled = true;
+		else:
+			button.disabled = false;

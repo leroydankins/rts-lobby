@@ -1,20 +1,21 @@
 class_name NavComponent
 extends NavigationAgent3D
 
-@export var parent: Entity
+var parent: Unit
 var is_navigating: bool;
 @export var sync_state: PackedByteArray:
 	get:
-		var sync: PackedByteArray;
-		sync.resize(4)
-		sync.encode_u8(0,is_navigating)
-		return sync;
+		var sync_array: PackedByteArray;
+		sync_array.resize(4)
+		sync_array.encode_u8(0,is_navigating)
+		return sync_array;
 	set(value):
 		assert(typeof(value) == TYPE_PACKED_BYTE_ARRAY and value.size() == 4, "Invalid 'sync_state' array type or size (must be TYPE_PACKED_BYTE_ARRAY of size 4).")
 		is_navigating = value.decode_u8(0);
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	parent = get_parent();
 	#var agent: RID = get_rid()
 	## Enable avoidance
 	#NavigationServer3D.agent_set_avoidance_enabled(agent, true)
@@ -40,13 +41,13 @@ func _physics_process(delta: float) -> void:
 	if(is_navigating):
 		current_agent_position= parent.global_position
 		next_path_position= get_next_path_position()
-		new_velocity = current_agent_position.direction_to(next_path_position) * parent.MOVE_SPEED
+		new_velocity = current_agent_position.direction_to(next_path_position) * parent.speed
 	else:
 		new_velocity = Vector3.ZERO
 	_on_velocity_computed(new_velocity, delta)
 
 func _on_velocity_computed(safe_velocity: Vector3, delta: float) -> void:
-	parent.global_position = parent.global_position.move_toward(parent.global_position + safe_velocity, delta * parent.MOVE_SPEED)
+	parent.global_position = parent.global_position.move_toward(parent.global_position + safe_velocity, delta * parent.speed)
 
 func actor_setup() -> void:
 	#wait for the first physics frame so the navigation server can sync

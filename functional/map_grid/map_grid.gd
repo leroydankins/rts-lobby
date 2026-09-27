@@ -140,7 +140,6 @@ func get_tile_world_position(x_start: int, z_start: int, x_size: int, z_size: in
 func get_building_placement_dictionary(world_pos: Vector3, x_size: int, z_size: int, building_properties : Array) -> Dictionary:
 	# if position is outside of grid space then we cut it
 	if (world_pos.x < 0 || world_pos.z < 0 || world_pos.x > grid_size * grid_square_size || world_pos.z > grid_size * grid_square_size):
-		print("get_building_placement_dictionary: not in region during checl @ line 143")
 		return {};
 
 	var tile_index: Array[int]; #this will be the floor int value of the collider position
@@ -183,7 +182,6 @@ func get_building_placement_dictionary(world_pos: Vector3, x_size: int, z_size: 
 
 	# Validate the placement with is_tiles_valid?
 	if (!is_tiles_valid(Vector3i(x_start,0, z_start), Vector3i(x_size,0, z_size), building_properties)):
-		print("get_building_placement_dictionary: failed is_tiles_valid check @ line186")
 		return {};
 
 	placement_dict = {
@@ -231,7 +229,6 @@ func initialize_grid() ->void:
 			raycast_result = space.intersect_ray(ray_query)
 			# / Raycast
 			if(raycast_result.is_empty()): # if no ground was intercepted, we instantly can call it invalid
-				print("did not get a result at %s" % from)
 				y_height = -1;
 				data_arr[Flags.INVALID_TILE_FLAG] = 1;
 			else:
@@ -247,7 +244,7 @@ func initialize_grid() ->void:
 				data_arr[Flags.Y_LAYER] = y_layer #The value must be less than 128 since we are representing this with a Byte in the flag array
 			grid[x].append(data_arr)
 	print(y_layers)
-	print("time to do this shit in microseconds is %s usec" % [Time.get_ticks_usec() - time])
+
 
 ## Bakes the matrix of in-game grid tiles that all buildings adhere[br][br]
 ## Creates an array of raycasts for each corner index and comparison is used to validate all flat tile spaces[br][br]
@@ -291,7 +288,7 @@ func set_up()->void:
 				#var result_pos: Vector3 = raycast_result["position"]
 				#vec_arr.append(result_pos.y);
 			if(raycast_result.is_empty()): # if no ground was intercepted, we instantly can call it invalid
-				print("did not get a result at %s" % from)
+
 				vec_dict[[x,z]] = -1;
 			else:
 				vec_dict[[x,z]] = raycast_result["position"].y;
@@ -330,7 +327,7 @@ func set_up()->void:
 			grid[i].append(data_arr)
 			rid_array.append(instance);
 	print(y_layers)
-	print("time to do this shit in microseconds is %s usec" % [Time.get_ticks_usec() - time])
+
 
 func get_tile_y_value(index: Vector3i) -> float:
 	return grid[index.x][index.z][Flags.Y_LAYER]
@@ -387,7 +384,7 @@ func is_tiles_valid(start: Vector3i, size: Vector3i,building_properties: Array) 
 		start.x < 0 or start.z < 0
 		or max_x > grid_size or max_z > grid_size
 	):
-		print("line @387")
+
 		return false;
 	# Iterate through each tile, if they have any invalid marks or if are not equal heights, return invalid
 	for i: int in range(start.x, max_x):
@@ -449,7 +446,6 @@ func use_tiles(x_start: int, z_start: int, x_size: int, z_size: int) ->void:
 			var tile: Array = grid[i][j];
 			if(tile[Flags.INVALID_TILE_FLAG]):
 				push_error("using an invalid flag, should have been caught in checks");
-			print("Using tile: %s, %s" % [i,j])
 			grid[i][j][Flags.USED_FLAG] = 1;
 
 ## Called after validity checks in an RPC so there is no early offramp if invalid
@@ -462,5 +458,4 @@ func free_tiles(x_start: int, z_start: int, x_size: int, z_size: int) ->void:
 			var tile: Array = grid[i][j];
 			if(tile[Flags.INVALID_TILE_FLAG]):
 				push_error("using an invalid flag, should have been caught in checks?");
-			print("Freeing tile: %s, %s" % [i,j])
 			grid[i][j][Flags.USED_FLAG] = 0;

@@ -2,16 +2,82 @@
 
 [ext_resource type="Script" uid="uid://ceb5gf4ushwyn" path="res://scenes/entities/units/dwarf/dwarf_worker/dwarf_worker.gd" id="1_0sj1g"]
 [ext_resource type="Texture2D" uid="uid://xdy8auqusfq" path="res://assets/placeholder/unit_placeholder.png" id="2_51nwk"]
-[ext_resource type="PlaneMesh" uid="uid://bbxbndclj12rc" path="res://components/highlight_mesh/highlight_mesh_resource.tres" id="2_fjqhk"]
 [ext_resource type="PackedScene" uid="uid://jhhshf2am8jm" path="res://components/interact_component/interact_component.tscn" id="4_s5j4y"]
 [ext_resource type="PackedScene" uid="uid://cv673a3v7wsju" path="res://components/aggro_component/aggro_component.tscn" id="5_51nwk"]
 [ext_resource type="Script" uid="uid://ceu2n4mkguec6" path="res://components/sync_component/sync_component.gd" id="6_q1f5c"]
 [ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/navigation_component/nav_component.gd" id="6_s5j4y"]
 [ext_resource type="PackedScene" uid="uid://b25o6ctlk0w71" path="res://components/health_component/health_component.tscn" id="7_wrn01"]
 [ext_resource type="StyleBox" uid="uid://13cokopx1lfh" path="res://resources/healthbar_resource/player_healthbar_back.tres" id="8_fjqhk"]
-[ext_resource type="Script" uid="uid://vkncus0raspm" path="res://components/highlight_mesh/highlight_mesh.gd" id="9_fjqhk"]
 [ext_resource type="StyleBox" uid="uid://bskkp8d15ek8w" path="res://resources/healthbar_resource/player_healthbar.tres" id="9_s5j4y"]
 [ext_resource type="Script" uid="uid://swxn4x2lonig" path="res://components/command_component/command_component.gd" id="11_51nwk"]
+[ext_resource type="PackedScene" uid="uid://14s0usu8vx7j" path="res://components/highlight_mesh/highlight_mesh.tscn" id="11_q1f5c"]
+
+[sub_resource type="Shader" id="Shader_1dcwv"]
+resource_local_to_scene = true
+code = "shader_type spatial;
+
+uniform vec3 line_color = vec3(1.0, 1.0, 0.0);
+uniform float radius = 0.5;
+uniform float line_width = 0.01;
+uniform float alpha = 1;
+uniform bool hollow = false;
+float circle(vec2 position, float rad, float feather) {
+	return smoothstep(radius, rad + feather, dot(position, position) * 4.0);
+}
+
+void fragment() {
+	float dist = length(UV - vec2(0.5));
+	if (hollow)
+	{
+		if (dist > radius - line_width && dist < radius)
+		{
+			circle(UV, radius, 0.005);
+			ALBEDO = line_color;
+			ALPHA = alpha;
+		}
+			else {
+		ALPHA = 0.0;
+		}
+	}
+	else
+	{
+		if (dist < radius)
+		{
+		circle(UV, radius, 0.005);
+		ALBEDO = line_color;
+		ALPHA = alpha;
+		}
+		else {
+		ALPHA = 0.0;
+		}
+	}
+
+
+}
+
+void vertex() {
+	// Called for every vertex the material is visible on.
+}
+
+//void light() {
+//	// Called for every pixel for every light affecting the material.
+//	// Uncomment to replace the default light processing function with this one.
+//}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bc20l"]
+render_priority = 0
+shader = SubResource("Shader_1dcwv")
+shader_parameter/line_color = Vector3(0, 0.8, 0.15)
+shader_parameter/radius = 0.5
+shader_parameter/line_width = 0.05
+shader_parameter/alpha = 1.0
+shader_parameter/hollow = true
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_51nwk"]
+resource_local_to_scene = true
+material = SubResource("ShaderMaterial_bc20l")
+size = Vector2(1, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_auf3i"]
 top_radius = 0.25
@@ -37,11 +103,11 @@ tracks/0/path = NodePath(".")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(1.3666667),
+"times": PackedFloat32Array(1.5),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
-"method": &"attack_enemy"
+"method": &"attack_target"
 }]
 }
 
@@ -90,34 +156,28 @@ properties/4/path = NodePath("HealthComponent:max_health")
 properties/4/spawn = true
 properties/4/replication_mode = 2
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_s5j4y"]
+[sub_resource type="ViewportTexture" id="ViewportTexture_q1f5c"]
 viewport_path = NodePath("SubViewport")
 
-[node name="DwarfWorker" type="Area3D" unique_id=123064061 node_paths=PackedStringArray("resource_mesh", "interact_component", "aggro_component", "anim", "command_component", "nav_component", "health_component", "highlight_mesh", "entity_mesh", "sync_component") groups=["entity", "unit"]]
+[node name="DwarfWorker" type="Area3D" unique_id=123064061 node_paths=PackedStringArray("resource_mesh", "entity_mesh", "sync_component") groups=["entity", "unit"]]
 collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_0sj1g")
 resource_mesh = NodePath("UnitMesh/ResourceMesh")
-interact_component = NodePath("InteractComponent")
-aggro_component = NodePath("AggroComponent")
-anim = NodePath("Anim")
-command_component = NodePath("CommandComponent")
-nav_component = NodePath("NavComponent")
-health_component = NodePath("HealthComponent")
+UNIT_TYPE = Array[int]([0, 4, 5])
+base_attack = 6
+base_speed = 3.5
+base_health = 30
 ENTITY_NAME = "Dwarf Worker"
 PREVIEW = ExtResource("2_51nwk")
-highlight_mesh = NodePath("HighlightMesh")
 entity_mesh = NodePath("UnitMesh")
 sync_component = NodePath("MultiplayerSynchronizer")
 metadata/_custom_type_script = "uid://baw40dd4not5w"
 
-[node name="HighlightMesh" type="MeshInstance3D" parent="." unique_id=1243849398]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+[node name="HighlightMesh" parent="." unique_id=1550632870 instance=ExtResource("11_q1f5c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3804735, 0)
 visible = false
-mesh = ExtResource("2_fjqhk")
-script = ExtResource("9_fjqhk")
-preset_size = Vector2(1, 1)
-metadata/_custom_type_script = "uid://vkncus0raspm"
+mesh = SubResource("PlaneMesh_51nwk")
 
 [node name="UnitMesh" type="MeshInstance3D" parent="." unique_id=1184654598]
 mesh = SubResource("CylinderMesh_auf3i")
@@ -132,12 +192,11 @@ mesh = SubResource("BoxMesh_t7rom")
 aggro_range = 7
 auto_aggro = false
 
-[node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=504743911 node_paths=PackedStringArray("parent")]
-path_height_offset = 0.25
-simplify_path = true
-simplify_epsilon = 1.0
+[node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=504743911]
+path_desired_distance = 0.25
+target_desired_distance = 0.25
+debug_enabled = true
 script = ExtResource("6_s5j4y")
-parent = NodePath("..")
 metadata/_custom_type_script = "uid://doytopsoqqvoe"
 
 [node name="Anim" type="AnimationPlayer" parent="." unique_id=1830062704]
@@ -156,7 +215,7 @@ health = 25
 max_health = 25
 
 [node name="HPSprite" parent="HealthComponent" index="0" unique_id=1806707282]
-texture = SubResource("ViewportTexture_s5j4y")
+texture = SubResource("ViewportTexture_q1f5c")
 
 [node name="Healthbar" parent="HealthComponent/SubViewport" parent_id_path=PackedInt32Array(2041268192, 1164087689) index="0" unique_id=1429475855]
 theme_override_styles/background = ExtResource("8_fjqhk")

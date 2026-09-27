@@ -21,7 +21,7 @@ extends Area3D
 @export_group("Class Components")
 ## Every selectable entity will have a mesh that shows it is clicked, often a circle that [br]
 ## changes color locally based on if it is an enemy, friend, or neutral
-@export var highlight_mesh: MeshInstance3D
+@onready var highlight_mesh: MeshInstance3D = get_node("HighlightMesh")
 @export var entity_mesh: MeshInstance3D
 @export_group("Instantiated Components")
 @export var sync_component: SyncComponent

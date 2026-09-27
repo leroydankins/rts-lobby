@@ -1,6 +1,6 @@
 class_name UnitTrainerComponent
 extends Node3D
-@onready var parent: Node3D = get_parent();
+@onready var parent: Building = get_parent();
 #constant used for spawning
 const SPAWN_DISTANCE: int = 3;
 const CONSTRUCTION_COMPLETE: int = 10;
@@ -70,59 +70,71 @@ func finish_build() -> void:
 
 #TEMPORARY, MOVE THIS TO BE ACTION CALLED VIA A COMMAND REQUEST HANDLE COMMAND
 #i did
-func cancel_queued(p_int: int) -> void:
+func cancel_build(p_int: int) -> void:
+	var queued: Dictionary
+	var cost_arr: Array;
+	## The slotting starts at 1 because slot 0 is the [member UnitTrainerComponent.build_item] and not in the [member UnitTrainerComponent.build_queue]
+	var slot_num: int = p_int - 1
 	#refund the cost if you are clearing out the queue
-	if(!is_multiplayer_authority()):
-		return;
-	print("canceled!")
-	var queued: Dictionary = build_queue.pop_at(p_int);
-	if(!queued.has("cost")):
-		return;
-	var _success: int = parent.player_data_manager.refund_resources(parent.color,queued["cost"]);
-
-func cancel_build() ->void:
 	if(!is_multiplayer_authority()):
 		return;
 	if(build_item.is_empty()):
 		return;
-	var cost_arr : Array = build_item["cost"]
-	#call refund resources on cost  to player id
-	var _success: bool = parent.player_data_manager.refund_resources(parent.color,cost_arr);
-	build_item = {};
-	build_time = 0;
-	build_progress = 0;
-	if (!build_queue.is_empty()):
-		start_build();
+	# If it is the build item in progress
+	if(p_int == 0):
+		cost_arr = build_item["cost"]
+		get_tree().call_group("player_data_manager","refund_resources",parent.color,cost_arr)
+		build_item = {};
+		build_time = 0;
+		build_progress = 0;
+		if (!build_queue.is_empty()):
+			start_build();
+	# It is a queued build item
+	else:
+		queued = build_queue.pop_at(slot_num);
+		cost_arr = queued["cost"]
+		get_tree().call_group("player_data_manager","refund_resources",parent.color,cost_arr)
 
 
-## Spawn function called by multiplayer authority only
+## Spawn function called by multiplayer authority only [br][br]
+## Will build command for the unit if the building has a pre-set target unit or location
 func spawn_unit(filepath: String) -> void:
+	## Initial vector2 used to determine which position to spawn player
+	var start_vector: Vector2 = Vector2(global_position.x, global_position.z)
+	var end_vector: Vector2 = start_vector + Vector2.ONE;
+	## Final vector from parent position
+	var final_vector: Vector2
+	var spawn_position: Vector3
+	var spawn_dict: Dictionary;
+	## any command you want the unit to have at start
+	var cmd: Dictionary;
+
+
+
 	if (!is_multiplayer_authority()): # Will call RPC to sync with all players
 		return;
-	var start_vector: Vector2 = Vector2(global_position.x, global_position.z); #
-	var end_vector: Vector2 = start_vector + Vector2.ONE;
-	if(is_instance_valid(parent.target)):
+
+	if(parent.target != null):
 		end_vector = Vector2(parent.target.global_position.x, parent.target.global_position.z);
+		# Update command to target the unit the parent is targeting
+		cmd = GlobalConstants.TARGET_UNIT_DICTIONARY.duplicate();
+		# assign target by getting path
+		cmd["target_node_path"] = parent.target.get_path();
 	elif(parent.target_location != Vector3.ZERO):
 		end_vector = Vector2(parent.target_location.x, parent.target_location.z);
-	var final_vector: Vector2 = (end_vector - start_vector).normalized() * SPAWN_DISTANCE;
-	var spawn_position: Vector3 = Vector3(global_position.x + final_vector.x, global_position.y, global_position.z + final_vector.y)    ;
+		cmd = GlobalConstants.MOVE_TO_DICTIONARY.duplicate();
+		cmd["location"] = parent.target_location;
 
-	var spawn_dict: Dictionary ={
+	final_vector= (end_vector - start_vector).normalized() * SPAWN_DISTANCE;
+	spawn_position= Vector3(global_position.x + final_vector.x, global_position.y, global_position.z + final_vector.y)    ;
+	spawn_dict = {
 	"file_path" = filepath,
 	"team" = parent.team,
 	"position" = spawn_position,
 	"color" = parent.color
 	}
+	# Resource Depot is checked as a property in the entity when they are instantaited in entity holder
 	if(parent.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT)):
 		spawn_dict["resource_depot"] = parent.get_path(); #set path of this unit in the tree for RPC call
-
-	var cmd: Dictionary = {}; # Set up any command you want the unit to have at start
-	if(is_instance_valid(parent.target)): # if we are targeting something from building
-		cmd = GlobalConstants.TARGET_UNIT_DICTIONARY.duplicate();
-		cmd["target_node_path"] = parent.target.get_path();
-	elif(parent.target_location != Vector3.ZERO): # if we are targeting a spawn location
-		cmd = GlobalConstants.MOVE_TO_DICTIONARY.duplicate();
-		cmd["location"] = parent.target_location;
 
 	entity_holder.instantiate_entity.rpc(spawn_dict, cmd); # call this on every player

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://diycqherevyqy"]
 
-[ext_resource type="Script" uid="uid://jc1lhvqa7ftr" path="res://custom_types/entity_base/entity.gd" id="1_iw83d"]
+[ext_resource type="Script" uid="uid://jc1lhvqa7ftr" path="res://scripts/classes/entity/entity.gd" id="1_iw83d"]
 [ext_resource type="PlaneMesh" uid="uid://bbxbndclj12rc" path="res://components/highlight_mesh/highlight_mesh_resource.tres" id="2_7pgin"]
 [ext_resource type="Script" uid="uid://vkncus0raspm" path="res://components/highlight_mesh/highlight_mesh.gd" id="3_5nrw0"]
 [ext_resource type="PackedScene" uid="uid://b25o6ctlk0w71" path="res://components/health_component/health_component.tscn" id="4_5nrw0"]
@@ -12,10 +12,9 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dvfqx"]
 
-[node name="dwarf_forge" type="Area3D" unique_id=154392314 node_paths=PackedStringArray("highlight_mesh", "health_component") groups=["building", "entity"]]
+[node name="dwarf_forge" type="Area3D" unique_id=154392314 node_paths=PackedStringArray("highlight_mesh") groups=["building", "entity"]]
 script = ExtResource("1_iw83d")
 highlight_mesh = NodePath("HighlightMesh")
-health_component = NodePath("HealthComponent")
 metadata/_custom_type_script = "uid://jc1lhvqa7ftr"
 
 [node name="HighlightMesh" type="MeshInstance3D" parent="." unique_id=679848872]

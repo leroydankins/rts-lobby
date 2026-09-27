@@ -13,7 +13,6 @@ extends Node
 var game: GameScene;
 var entity_holder: EntityHolder;
 var player_data_manager: PlayerDataManager;
-var map_grid: MapGrid
 
 @export_group("Synced Properties (Do not pre-configure)")
 # Export functions to allow for property syncing
@@ -23,7 +22,11 @@ var map_grid: MapGrid
 ## I dont think this will sync on change and I dont want to sync every node state over RPC every frame if I dont have to
 @export var sync_state: Array:
 	get:
-		var arr: Array = [target_pos, target.get_path()];
+		var arr: Array = [];
+		if(target_pos):
+			arr.append(target_pos)
+		if(target):
+			arr.append(target.get_path())
 		if (is_worker):
 			arr.append(resource_depot.get_path());
 			arr.append(held_resource[0])
@@ -50,14 +53,14 @@ var resource_depot: Building #synced?
 func _ready() ->void:
 	var _discard: int;
 	player_data_manager = get_tree().get_first_node_in_group("player_data_manager")
-	_discard = aggro_component.aggrod.connect(on_aggrod);
-	_discard = interact_component.entity_enter.connect(on_entity_entered);
-	_discard = interact_component.entity_exit.connect(on_entity_exited);
+	#_discard = aggro_component.aggrod.connect(on_aggrod);
+	#_discard = interact_component.entity_enter.connect(on_entity_entered);
+	#_discard = interact_component.entity_exit.connect(on_entity_exited);
 
 ## RPC'd at the [Entity] node and not in the component [br][br]
 ## However, may need to RPC so that we can have unit specific animations play for all people?
 ## Safety check if requesting player is same team/color is done at the [CommandController] node prior to RPC
-func request_cmd(cmd_data: Dictionary) -> void:
+func request_command(cmd_data: Dictionary) -> void:
 	if(!is_multiplayer_authority()):
 		return
 	## Array [ Mineral Cost , Gas Cost]
@@ -73,7 +76,7 @@ func request_cmd(cmd_data: Dictionary) -> void:
 			return;
 	# If we do not queue command, clear the command queue and refund
 	if(!cmd_data.has("queue")):
-		flush_cmd_queue();
+		flush_command_queue();
 	cmd_queue.append(cmd_data);
 	#only respond to specific commands that directly interrupt?
 	#all unit specific commands like special abilities may be in here but for the most part we just queue the command
@@ -83,7 +86,7 @@ func request_cmd(cmd_data: Dictionary) -> void:
 func add_command(p_cmd: Dictionary) ->void:
 	cmd_queue.append(p_cmd.duplicate())
 
-func start_cmd() -> void:
+func start_command() -> void:
 	aggro_component.can_aggro = false;
 	var cmd: Dictionary = cmd_queue[0];
 	var tar: Node3D;
@@ -105,7 +108,7 @@ func start_cmd() -> void:
 			tar = get_tree().root.get_node(cmd["target_node_path"]);
 			if (!is_instance_valid(tar)):
 				push_error("target did not exist")
-				finish_cmd();
+				finish_command();
 				return;
 			else:
 				target = tar;
@@ -148,7 +151,7 @@ func start_cmd() -> void:
 			tar = get_tree().root.get_node(cmd["target_node_path"]);
 			if (!is_instance_valid(tar)):
 				push_error("target did not exist")
-				finish_cmd();
+				finish_command();
 				return;
 			else:
 				target = tar;
@@ -159,7 +162,7 @@ func start_cmd() -> void:
 			tar = get_tree().root.get_node(cmd["target_node_path"]);
 			if (!is_instance_valid(tar)):
 				push_error("target did not exist")
-				finish_cmd();
+				finish_command();
 				return;
 			else:
 				target = tar;
@@ -167,13 +170,13 @@ func start_cmd() -> void:
 			nav_component.is_navigating = true;
 		GlobalConstants.Commands.BUILD:
 			if(!is_worker):
-				finish_cmd();
+				finish_command();
 				return;
 			# drop command since it doesnt work
 			if (!cmd.has("file_path") || !cmd.has("location")):
 				print("we did not have the right arguments")
 				# move on to next cmd
-				finish_cmd();
+				finish_command();
 			var t_pos: Vector3 = cmd["location"];
 			nav_component.set_target_position(t_pos)
 			nav_component.is_navigating = true;
@@ -197,28 +200,29 @@ func start_cmd() -> void:
 	if(is_instance_valid(target)):
 		for i: int in interact_component.interactable_array.size(): #check if the target is already in range
 			if(target == interact_component.interactable_array[i]):
-				complete_cmd();
+				complete_command();
 
 ## Called by unit for clearing the current command out and pushing the next one to slot 0 [br]
 ## Logs the previous command in cmd_log
-func end_cmd() ->void:
+func end_command() ->void:
+	if(is_queue_empty()):
+		return;
 	var previous_cmd: Dictionary = cmd_queue.pop_front();
 	# log the previous command
 	log_command(previous_cmd);
 
-
-func complete_cmd() ->void:
+func complete_command() ->void:
 	if(!is_multiplayer_authority()):
 		return;
 	match cmd_queue[0]["command"]:
 		GlobalConstants.Commands.MOVE:
 			nav_component.is_navigating = false;
-			finish_cmd();
+			finish_command();
 		GlobalConstants.Commands.FOLLOW:
 			if(target.ENTITY_TYPE == GlobalConstants.EntityType.BUILDING):
 				if(target.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT)):
 					resource_depot = target;
-				finish_cmd();
+				finish_command();
 			nav_component.is_navigating = false;
 		#GlobalConstants.Commands.BUILD:
 				#if(build_started != true):
@@ -267,10 +271,10 @@ func complete_cmd() ->void:
 			anim.play("attack_target");
 		_:
 			nav_component.is_navigating = false;
-			finish_cmd();
+			finish_command();
 
 #called only by multiplayer instance
-func finish_cmd() -> void:
+func finish_command() -> void:
 	if(!cmd_queue.is_empty()):
 	#get next command in sequence by removing the current
 		var _cmd: Dictionary = cmd_queue.pop_front();
@@ -294,10 +298,10 @@ func finish_cmd() -> void:
 		if(aggro_component.auto_aggro):
 			aggro_component.can_aggro = true;
 	else:
-		start_cmd();
+		start_command();
 
 ## Refunds each command if they have an associated cost and the spending has not started
-func flush_cmd_queue()->void:
+func flush_command_queue()->void:
 	# If we do not queue command, clear the command queue and refund
 	for i: int in cmd_queue.size():
 		if(cmd_queue[i].has("cost")):
@@ -305,10 +309,9 @@ func flush_cmd_queue()->void:
 				# backwards way of doing this if statement lol, fix later
 				continue;
 			# Switched to calling the group and so we should not need a reference anymore
-			get_tree().call_group("player_data_manager","refund_resources",[parent.color,cmd_queue[i]["cost"]])
+			get_tree().call_group("player_data_manager","refund_resources",parent.color,cmd_queue[i]["cost"])
 	#finish whatever you were doing, put that command into history dictionary
-	# emit signal to finish command in the unit level, maybe we should keep current command as separate from the array so clearing command queue doesnt drop current command
-	finish_cmd();
+	end_command();
 	# Clear the queued commands queued after refunding for them all, if you do not want to clear the queue, use queue_cmd()
 	cmd_queue.clear();
 
@@ -323,61 +326,61 @@ func get_current_command() -> Dictionary:
 func log_command(p_cmd: Dictionary) ->void:
 	command_log.append(p_cmd);
 
-func on_aggrod(enemy: Node3D) -> void:
-	if(!is_multiplayer_authority()):
-		return;
-	# Clear the queued commands queued after refunding for them all since we have been aggro'd
-	cmd_queue.clear();
-	var cmd: Dictionary;
-	if(!cmd_queue.is_empty()):
-		match cmd_queue[0]["command"]:
-			GlobalConstants.Commands.ATTACK_MOVE:
-				finish_cmd();
-				cmd = GlobalConstants.ATTACK_TARGET_DICTIONARY.duplicate();
-				cmd["target_node_path"] = enemy.get_path();
-				cmd_queue.append(cmd);
-				start_cmd();
-			GlobalConstants.Commands.HOLD:
-				target = enemy;
-			_:
-				return; # This is to say, other commands that we have you dont really care
-	else:
-			cmd = GlobalConstants.ATTACK_TARGET_DICTIONARY.duplicate();
-			cmd["target_node_path"] = enemy.get_path();
-			cmd_queue.append(cmd);
-			start_cmd();
-
-func on_entity_entered(entity: Node3D) ->void:
-	var command: int = cmd_queue[0]["command"];
-	if(cmd_queue.is_empty()):
-		return;
-	if (entity != target):
-		return;
-	#special case that we are not navigating to target but returning resource to resource depot
-	if(is_worker):
-		if(command == GlobalConstants.Commands.RETURN_RESOURCE):
-			if(entity == resource_depot):
-				complete_cmd();
-				return;
-		if(command == GlobalConstants.Commands.GET_RESOURCE):
-			if(entity.ENTITY_TYPE == GlobalConstants.EntityType.RESOURCE):
-				complete_cmd();
-				return;
-	if(!is_instance_valid(target)):
-		return;
-	complete_cmd();
-
-func on_entity_exited(entity: Node3D) ->void:
-	var command: int = cmd_queue[0]["command"];
-	if(cmd_queue.is_empty()):
-		return;
-	if(!is_instance_valid(target)):
-		return;
-	if (entity != target):
-		return;
-	if (command == GlobalConstants.Commands.FOLLOW): #if the target has left our interact range
-		nav_component.is_navigating = true;
-	elif(command == GlobalConstants.Commands.ATTACK): #currentlyinteract range is the SAME as our attack range uwu
-		if(anim.current_animation == "attack_target"):
-			anim.stop();
-		nav_component.is_navigating = true;
+#func on_aggrod(enemy: Node3D) -> void:
+	#if(!is_multiplayer_authority()):
+		#return;
+	## Clear the queued commands queued after refunding for them all since we have been aggro'd
+	#cmd_queue.clear();
+	#var cmd: Dictionary;
+	#if(!cmd_queue.is_empty()):
+		#match cmd_queue[0]["command"]:
+			#GlobalConstants.Commands.ATTACK_MOVE:
+				#finish_cmd();
+				#cmd = GlobalConstants.ATTACK_TARGET_DICTIONARY.duplicate();
+				#cmd["target_node_path"] = enemy.get_path();
+				#cmd_queue.append(cmd);
+				#start_cmd();
+			#GlobalConstants.Commands.HOLD:
+				#target = enemy;
+			#_:
+				#return; # This is to say, other commands that we have you dont really care
+	#else:
+			#cmd = GlobalConstants.ATTACK_TARGET_DICTIONARY.duplicate();
+			#cmd["target_node_path"] = enemy.get_path();
+			#cmd_queue.append(cmd);
+			#start_cmd();
+#
+#func on_entity_entered(entity: Node3D) ->void:
+	#var command: int = cmd_queue[0]["command"];
+	#if(cmd_queue.is_empty()):
+		#return;
+	#if (entity != target):
+		#return;
+	##special case that we are not navigating to target but returning resource to resource depot
+	#if(is_worker):
+		#if(command == GlobalConstants.Commands.RETURN_RESOURCE):
+			#if(entity == resource_depot):
+				#complete_cmd();
+				#return;
+		#if(command == GlobalConstants.Commands.GET_RESOURCE):
+			#if(entity.ENTITY_TYPE == GlobalConstants.EntityType.RESOURCE):
+				#complete_cmd();
+				#return;
+	#if(!is_instance_valid(target)):
+		#return;
+	#complete_cmd();
+#
+#func on_entity_exited(entity: Node3D) ->void:
+	#var command: int = cmd_queue[0]["command"];
+	#if(cmd_queue.is_empty()):
+		#return;
+	#if(!is_instance_valid(target)):
+		#return;
+	#if (entity != target):
+		#return;
+	#if (command == GlobalConstants.Commands.FOLLOW): #if the target has left our interact range
+		#nav_component.is_navigating = true;
+	#elif(command == GlobalConstants.Commands.ATTACK): #currentlyinteract range is the SAME as our attack range uwu
+		#if(anim.current_animation == "attack_target"):
+			#anim.stop();
+		#nav_component.is_navigating = true;

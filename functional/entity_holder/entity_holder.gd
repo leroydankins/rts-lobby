@@ -119,7 +119,7 @@ func instantiate_entity(spawn_dict: Dictionary, cmd: Dictionary) -> void: #Calle
 	if(multiplayer.is_server()):
 		if(cmd.is_empty()):
 			return;
-		entity.request_cmd.rpc_id(get_multiplayer_authority(), cmd);
+		entity.request_command.rpc_id(get_multiplayer_authority(), cmd);
 
 
 ## Called locally on every player after we instantiate since you cannot rpc Nodes

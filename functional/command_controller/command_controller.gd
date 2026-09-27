@@ -425,7 +425,7 @@ func request_unit_cmd(unit_path_arr: Array[String], cmd: Dictionary, player_id: 
 		constructed_cmd = cmd.duplicate();
 
 		# The host is calling this function already, request the command
-		target_entity.request_cmd.rpc_id(get_multiplayer_authority(), constructed_cmd);
+		target_entity.request_command.rpc_id(get_multiplayer_authority(), constructed_cmd);
 		# We may not need to RPC this if we are already the authority as Command Controller
 
 		logged_cmd = {

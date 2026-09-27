@@ -32,12 +32,13 @@ enum HighlightColors
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	if Engine.is_editor_hint():
-		mesh = ResourceLoader.load(MESH_RESOURCE_FILEPATH,"Resource",ResourceLoader.CacheMode.CACHE_MODE_IGNORE) as PlaneMesh;
-		mesh.size = preset_size;
-	else:
-		set_highlight_color(default_color)
-		set_size(preset_size);
+	#if Engine.is_editor_hint():
+		#mesh = ResourceLoader.load(MESH_RESOURCE_FILEPATH,"Resource",ResourceLoader.CacheMode.CACHE_MODE_IGNORE) as PlaneMesh;
+		#mesh.size = preset_size;
+	#else:
+		#set_highlight_color(default_color)
+		#set_size(preset_size);
+	pass
 
 func highlight() -> void:
 	set_deferred("visible", true);

@@ -1,4 +1,3 @@
-@icon("res://assets/class_icons/dwarf_worker/dwarf_worker.png")
 class_name StateManager
 extends Node
 ## Referenced by game_scene.gd, in_game_menu.gd, and command_controller.gd

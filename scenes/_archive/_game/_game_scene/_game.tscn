@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bptf5uredviv6" path="res://scenes/_archive/_game/_game_camera/_game_camera.tscn" id="2_scjwl"]
 [ext_resource type="Script" uid="uid://dlfuxm2pfrjea" path="res://scenes/_archive/_game/_game_scene/_input_gui.gd" id="3_5dn4a"]
 [ext_resource type="Texture2D" uid="uid://d21leem0rbb68" path="res://assets/placeholder/icon.svg" id="4_4ibma"]
-[ext_resource type="PackedScene" uid="uid://bs3rku8hs8tbe" path="res://scenes/UI/cmd_gui/cmd_gui.tscn" id="4_7qilr"]
+[ext_resource type="PackedScene" uid="uid://bs3rku8hs8tbe" path="res://scenes/UI/command_gui/command_gui.tscn" id="4_7qilr"]
 [ext_resource type="PackedScene" uid="uid://dorecgrnqs4b3" path="res://scenes/UI/build_slot/build_slot.tscn" id="6_tkqup"]
 [ext_resource type="Script" uid="uid://cda8b5x83617q" path="res://scenes/_archive/_game/_game_scene/_game_resource_panel.gd" id="7_kkurq"]
 

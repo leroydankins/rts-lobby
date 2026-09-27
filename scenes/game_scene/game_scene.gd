@@ -1,6 +1,7 @@
 class_name GameScene
 extends Node3D
 
+## Subscribers:
 signal quit_event();
 signal score_screen_event();
 signal game_finished();

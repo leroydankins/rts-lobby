@@ -1,5 +1,7 @@
+class_name InputGUI
 extends Control
-
+## This class is a new class just so documentation works [br]
+## IDK MAN
 @onready var command_container: GridContainer = $Control/CommandMarginContainer/CommandContainer
 
 @onready var unit_container: HFlowContainer = $Control/UnitHBox/MarginContainer/UnitContainer
@@ -13,45 +15,48 @@ extends Control
 @onready var obb_progress_bar: ProgressBar = $Control/UnitHBox/MarginContainer/ObjectBeingBuiltControl/OBBProgressBar
 @onready var build_queue_container: HBoxContainer = $Control/UnitHBox/MarginContainer/BuildQueueContainer
 
-var cmd_box_arr: Array = [];
+var cmd_gui_arr: Array[CommandGUI] = [];
+var build_slot_arr: Array[BuildSlot]
 var command_controller: CommandController;
-var first_selected: Node3D;
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	#initialize variables
 	var _null_var: int;
-	cmd_box_arr = command_container.get_children();
+	var command_children: Array[Node] = command_container.get_children()
+	var build_children: Array[Node] = build_queue_container.get_children()
 	command_controller = get_tree().get_first_node_in_group("command_controller");
-	build_slot.queue_pressed.connect(on_first_queue_pressed);
+	# Create array of CommandGUI
+	for child: CommandGUI in command_children:
+		cmd_gui_arr.append(child);
+		_null_var = child.command_pressed.connect(on_cmd_gui_pressed)
+	# Create array of BuildSlot
+	for child: BuildSlot in build_children:
+		build_slot_arr.append(child)
+		_null_var = child.slot_pressed.connect(on_build_slot_pressed)
 
-	#Connect to signals
+	# Connect to signals
+	_null_var = build_slot.slot_pressed.connect(on_build_slot_pressed);
 	_null_var = command_controller.selected_signal.connect(on_selected_signal);
 	_null_var = command_controller.deselected_signal.connect(on_deselected_signal);
-	for gui: CmdGUI in cmd_box_arr:
-		_null_var = gui.command_pressed.connect(on_cmd_gui_pressed);
-	for queue_gui: Control in build_queue_container.get_children():
-		queue_gui.queue_pressed.connect(on_queue_pressed);
-	#hide UI
+
+	# Hide UI
 	unit_container.hide();
 	object_being_built_control.hide();
 	build_queue_container.hide();
 
-#See on_selected_signal for how cmd_gui's have command dictionary data
-#Command dictionary gets delivered to this function when cmd_gui is pressed
+## See on_selected_signal for how cmd_gui's have command dictionary data [br]
+## Command dictionary gets delivered to this function when cmd_gui is pressed
 func on_cmd_gui_pressed(p_cmd: Dictionary)->void:
 	#Universal function for handling commands before RPC to server in command_controller
 	command_controller.handle_cmd(p_cmd)
 
-func on_first_queue_pressed(_slot: int) -> void:
-	var cancel_cmd: Dictionary = GlobalConstants.CANCEL_ACTION_DICTIONARY.duplicate();
+func on_build_slot_pressed(slot_num: int) -> void:
+	var cancel_cmd: Dictionary = GlobalConstants.CANCEL_BUILD_DICTIONARY.duplicate();
+	cancel_cmd["int"] = slot_num;
 	command_controller.handle_cmd(cancel_cmd);
-
-func on_queue_pressed(queue_slot: int) -> void:
-	var cancel_cmd: Dictionary = GlobalConstants.CANCEL_QUEUED_DICTIONARY.duplicate();
-	cancel_cmd["int"] = queue_slot;
-	command_controller.handle_cmd(cancel_cmd);
-	#unqueue that object
+	# unqueue that object
 
 func on_deselected_signal() ->void:
 	build_slot.remove_data();
@@ -61,13 +66,12 @@ func on_deselected_signal() ->void:
 	build_queue_container.hide();
 	object_being_built_control.hide();
 	#Update image and data for each cmd box here
-	for cmd: CmdGUI in cmd_box_arr:
+	for cmd: CommandGUI in cmd_gui_arr:
 		cmd.clear_data();
 	for slot: BuildSlot in build_queue_container.get_children():
 		slot.remove_data();
 
-func on_selected_signal(entity: Node3D) ->void:
-	print("selected")
+func on_selected_signal(entity: Entity) ->void:
 	if(entity == null):
 		unit_label.text = "";
 		unit_container.hide();
@@ -75,8 +79,8 @@ func on_selected_signal(entity: Node3D) ->void:
 		build_queue_container.hide();
 		object_being_built_control.hide();
 		#Update image and data for each cmd box here
-		for i: int in cmd_box_arr.size():
-			cmd_box_arr[i].clear_data();
+		for i: int in cmd_gui_arr.size():
+			cmd_gui_arr[i].clear_data();
 		return;
 	if(!"ENTITY_NAME" in entity):
 		push_error("No object name, crash this game and fix it ethab")
@@ -87,7 +91,7 @@ func on_selected_signal(entity: Node3D) ->void:
 		unit_container.hide();
 		object_being_built_control.hide();
 		build_queue_container.hide();
-		for cmd: CmdGUI in cmd_box_arr:
+		for cmd: CommandGUI in cmd_gui_arr:
 			cmd.clear_data();
 		return;
 	#change the UI if this is not an ally/team unit
@@ -95,24 +99,22 @@ func on_selected_signal(entity: Node3D) ->void:
 		unit_label.text = str(entity.ENTITY_NAME, "Enemy");
 		unit_container.hide();
 		object_being_built_control.hide();
-		for cmd: CmdGUI in cmd_box_arr:
+		for cmd: CommandGUI in cmd_gui_arr:
 			cmd.clear_data();
 		return;
 	unit_label.text = entity.ENTITY_NAME;
 	unit_preview.texture = entity.PREVIEW;
-	assert("cmd_dict" in entity);
-
-	if ("current_state" in entity && entity.current_state == GlobalConstants.BuildingState.UNCONSTRUCTED):
-		for i: int in cmd_box_arr.size():
-			cmd_box_arr[i].clear_data();
-
-	else:
-		for i: int in cmd_box_arr.size():
-			if (!entity.cmd_dict.has(i) || entity.cmd_dict[i].is_empty()):
-				#if there is not a command in this box, dont do anything and hide the data in there currently
-				cmd_box_arr[i].clear_data();
-			else:
-				cmd_box_arr[i].update_data(entity.cmd_dict[i])
+	if ("cmd_dict" in entity):
+		if ("current_state" in entity && entity.current_state == GlobalConstants.BuildingState.UNCONSTRUCTED):
+			for i: int in cmd_gui_arr.size():
+				cmd_gui_arr[i].clear_data();
+		else:
+			for i: int in cmd_gui_arr.size():
+				if (!entity.cmd_dict.has(i) || entity.cmd_dict[i].is_empty()):
+					#if there is not a command in this box, dont do anything and hide the data in there currently
+					cmd_gui_arr[i].clear_data();
+				else:
+					cmd_gui_arr[i].update_data(entity.cmd_dict[i])
 
 	if (command_controller.selected.size() > 1):
 		unit_container.show();

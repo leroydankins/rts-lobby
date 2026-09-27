@@ -10,31 +10,6 @@
 [ext_resource type="PackedScene" uid="uid://cv673a3v7wsju" path="res://components/aggro_component/aggro_component.tscn" id="9_ysbks"]
 [ext_resource type="PackedScene" uid="uid://14s0usu8vx7j" path="res://components/highlight_mesh/highlight_mesh.tscn" id="11_mrrop"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dvfqx"]
-radius = 0.25
-height = 1.0
-
-[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2im2n"]
-properties/0/path = NodePath("HealthComponent:health")
-properties/0/spawn = true
-properties/0/replication_mode = 2
-properties/1/path = NodePath("HealthComponent:max_health")
-properties/1/spawn = true
-properties/1/replication_mode = 2
-properties/2/path = NodePath("CommandComponent:sync_state")
-properties/2/spawn = true
-properties/2/replication_mode = 2
-properties/3/path = NodePath(".:position")
-properties/3/spawn = true
-properties/3/replication_mode = 2
-properties/4/path = NodePath(".:rotation")
-properties/4/spawn = true
-properties/4/replication_mode = 2
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_dvfqx"]
-radius = 0.25
-height = 1.0
-
 [sub_resource type="Shader" id="Shader_1dcwv"]
 code = "shader_type spatial;
 
@@ -88,34 +63,77 @@ void vertex() {
 "
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_2im2n"]
+resource_local_to_scene = true
 render_priority = 0
 shader = SubResource("Shader_1dcwv")
 shader_parameter/line_color = Vector3(0, 0.8, 0.15)
 shader_parameter/radius = 0.5
-shader_parameter/line_width = 0.15
-shader_parameter/alpha = 0.5
+shader_parameter/line_width = 0.05
+shader_parameter/alpha = 1.0
 shader_parameter/hollow = true
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_2im2n"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_ysbks"]
+resource_local_to_scene = true
 material = SubResource("ShaderMaterial_2im2n")
 size = Vector2(1, 1)
 
-[node name="DwarfScout" type="Area3D" unique_id=86560224 node_paths=PackedStringArray("anim", "command_component", "nav_component", "health_component", "highlight_mesh", "entity_mesh", "sync_component") groups=["entity", "unit"]]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dvfqx"]
+radius = 0.25
+height = 1.0
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2im2n"]
+properties/0/path = NodePath("HealthComponent:health")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath("HealthComponent:max_health")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath("CommandComponent:sync_state")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath(".:position")
+properties/3/spawn = true
+properties/3/replication_mode = 2
+properties/4/path = NodePath(".:rotation")
+properties/4/spawn = true
+properties/4/replication_mode = 2
+
+[sub_resource type="Animation" id="Animation_6ntew"]
+
+[sub_resource type="Animation" id="Animation_ysbks"]
+resource_name = "attack_enemy"
+step = 0.0333333
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6ntew"]
+_data = {
+&"RESET": SubResource("Animation_6ntew"),
+&"attack_target": SubResource("Animation_ysbks")
+}
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_dvfqx"]
+radius = 0.25
+height = 1.0
+
+[node name="DwarfScout" type="Area3D" unique_id=86560224 node_paths=PackedStringArray("entity_mesh", "sync_component") groups=["entity", "unit"]]
 collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_ne42d")
 ENTITY_NUMBER = 2
-MOVE_SPEED = 5.0
-anim = NodePath("Anim")
-command_component = NodePath("CommandComponent")
-nav_component = NodePath("NavComponent")
-health_component = NodePath("HealthComponent")
+UNIT_TYPE = Array[int]([0])
+base_attack = 3
+base_speed = 4.5
+base_health = 20
 ENTITY_NAME = "Dwarf Scout"
 PREVIEW = ExtResource("2_2im2n")
-highlight_mesh = NodePath("HighlightMesh")
 entity_mesh = NodePath("EntityMesh")
 sync_component = NodePath("SyncComponent")
 metadata/_custom_type_script = "uid://jc1lhvqa7ftr"
+
+[node name="HighlightMesh" parent="." unique_id=1550632870 instance=ExtResource("11_mrrop")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+visible = false
+mesh = SubResource("PlaneMesh_ysbks")
+preset_size = Vector2(1, 1)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1675084584]
 shape = SubResource("CapsuleShape3D_dvfqx")
@@ -137,6 +155,7 @@ aggro_component = NodePath("../AggroComponent")
 metadata/_custom_type_script = "uid://swxn4x2lonig"
 
 [node name="Anim" type="AnimationPlayer" parent="." unique_id=1816922367]
+libraries/ = SubResource("AnimationLibrary_6ntew")
 
 [node name="HealthComponent" parent="." unique_id=378400957 instance=ExtResource("6_5lo3k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3383136, 0)
@@ -144,10 +163,15 @@ health = 24
 max_health = 24
 subview_size = Vector2i(128, 12)
 
-[node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=653312756 node_paths=PackedStringArray("parent")]
-path_height_offset = 0.25
+[node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=653312756]
+path_desired_distance = 0.25
+target_desired_distance = 0.25
+path_max_distance = 1.01
+avoidance_enabled = true
+radius = 25.0
+neighbor_distance = 25.0
+debug_enabled = true
 script = ExtResource("9_2im2n")
-parent = NodePath("..")
 metadata/_custom_type_script = "uid://doytopsoqqvoe"
 
 [node name="InteractComponent" parent="." unique_id=1909443595 instance=ExtResource("7_klfhs")]
@@ -156,10 +180,5 @@ metadata/_custom_type_script = "uid://doytopsoqqvoe"
 
 [node name="EntityMesh" type="MeshInstance3D" parent="." unique_id=1742820106]
 mesh = SubResource("CapsuleMesh_dvfqx")
-
-[node name="HighlightMesh" parent="." unique_id=1550632870 instance=ExtResource("11_mrrop")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
-mesh = SubResource("PlaneMesh_2im2n")
-preset_size = Vector2(1, 1)
 
 [node name="Timer" type="Timer" parent="." unique_id=267037262]

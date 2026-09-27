@@ -32,6 +32,7 @@ const CONSTRUCTION_COMPLETE: int = 10;
 @export var target_location: Vector3;
 @export var target: Node3D;
 
+
 ## Shows commands that the unit can take
 var cmd_dict: Dictionary[int, Dictionary] = {
 	0: {},
@@ -84,7 +85,7 @@ func _process(delta: float) -> void:
 
 #This is the only real logic in the script
 @rpc("any_peer","call_local","reliable")
-func request_cmd(cmd_data: Dictionary) -> void:
+func request_command(cmd_data: Dictionary) -> void:
 	if(!is_multiplayer_authority()):
 		return
 	if(!is_constructed):
@@ -122,10 +123,10 @@ func request_cmd(cmd_data: Dictionary) -> void:
 			if("ENTITY_TYPE" not in target):
 				print("just an object in the scene, not an ally or neutral, ignore it");
 				return;
-		#Cancel action
+		# Cancel action - Cancel all commands?
 		"GC002":
 			if(unit_trainer_component.build_item != null):
-				unit_trainer_component.cancel_build();
+				unit_trainer_component.cancel_build(0);
 			return;
 		#Target location / Move to Location
 		"GC003":
@@ -137,7 +138,7 @@ func request_cmd(cmd_data: Dictionary) -> void:
 		"GC004":
 			if(!cmd_data.has("int")):
 				return;
-			unit_trainer_component.cancel_queued(cmd_data["int"]);
+			unit_trainer_component.cancel_build(cmd_data["int"]);
 		#Build Dwarf Worker
 		"DS001":
 			if(unit_trainer_component.build_queue.size() >= unit_trainer_component.BUILD_LIMIT):

@@ -195,7 +195,7 @@ const MOVE_TO_DICTIONARY: Dictionary[String, Variant] = {
 	"description" : "Targets location",
 	"sprite_path" : MOVE_TO_PLACEHOLDER_TEXTURE,
 }
-const CANCEL_QUEUED_DICTIONARY: Dictionary [String, Variant] = {
+const CANCEL_BUILD_DICTIONARY: Dictionary [String, Variant] = {
 	#Required command data
 	"mnemonic" : "GC004",
 	"command" : Commands.CANCEL,
@@ -290,7 +290,7 @@ const TRAIN_DWARF_SCOUT_DICTIONARY: Dictionary[String, Variant] = {
 	"can_queue" : false,
 
 	# command specific data
-	"cost" : [50,0], # Cost [minerals, gas]
+	"cost" : [75,0], # Cost [minerals, gas]
 	"file_path" : DWARF_SCOUT_FILEPATH,
 	"build_time" : 5,
 

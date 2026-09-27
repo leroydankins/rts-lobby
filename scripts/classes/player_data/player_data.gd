@@ -9,3 +9,9 @@ var mineral: int
 var gas: int
 var playing: bool
 var is_cpu: bool
+var upgrades: Array[int]
+var unit_arr: Array[int]
+var building_arr: Array[int]
+
+func get_upgrades() -> Dictionary:
+	return {};

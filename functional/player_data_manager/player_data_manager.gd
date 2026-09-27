@@ -1,7 +1,10 @@
 class_name PlayerDataManager
 extends Node
-
+## Subscribers: [GameScene]
 signal team_won(winning_team: int);
+## Subscribers: [CommandGUI] [br]
+## Emitted when player data is updated on each client (this includes the server in P2P gameplay)
+signal data_updated(player_id: int, player_dict: Dictionary);
 
 #################################################################
 ##var player_dictionary: Dictionary[String, Variant] = { ##Data is collected from the lobby node and then we do not communicate with lobby after
@@ -44,7 +47,6 @@ func request_player_data_update(player_id: int, key: String, data: Variant) -> v
 		return;
 	if (!player_dict.has(player_id)):
 		return;
-
 	if(key == MINERAL_KEY || key == GAS_KEY):
 		var val: int = player_dict[player_id][key];
 		var new_val: int = val + data;
@@ -52,7 +54,8 @@ func request_player_data_update(player_id: int, key: String, data: Variant) -> v
 			val = 0;
 		data = new_val;
 	player_dict[player_id][key] = data;
-	push_player_data_update.rpc(player_id,key,data);
+	# Update is made to everyone when the push is sent out
+	push_player_data_update.rpc(player_id,key,data); # Update signal (for other subscribed nodes) is sent here
 
 ##TODO
 @rpc("any_peer", "call_local", "reliable")
@@ -70,6 +73,7 @@ func push_player_data_update(updated_player: int, key: String, data: Variant) ->
 	#update our player_dictionary
 
 	player_dict[updated_player][key] = data;
+	data_updated.emit(updated_player, player_dict[updated_player]);
 	pass;
 
 @rpc("authority", "call_local", "reliable")
@@ -81,6 +85,7 @@ func push_player_data_update_batch(updated_player:int, dict: Dictionary[int, Var
 		#if we are updating the local player's information
 	#update our player_dictionary
 	player_dict[updated_player] = dict;
+	data_updated.emit(updated_player, player_dict[updated_player]);
 
 
 

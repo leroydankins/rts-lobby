@@ -10,7 +10,16 @@ extends Entity
 @export var anim: AnimationPlayer
 @export var health_component: HealthComponent;
 
-@export_group("Instantiated Components")
+var base_armor: int
+var base_attack: int
+var base_speed: float
+var armor_modifier: int
+var armor: int
+## @experimental: Does not do anything yet [br]
+##Think D&D, damage below threshold doesnt do damage
+var armor_class: int
+var attack: int
+var speed: float
 
 ## Does not have a bool for being selected, waiting until it needs to
 func set_selected() -> void:

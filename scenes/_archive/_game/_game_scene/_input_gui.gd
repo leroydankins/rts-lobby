@@ -26,7 +26,7 @@ func _ready() -> void:
 
 	#Connect to signals
 	_null_var = input_controller.selected_signal.connect(on_selected_signal);
-	for gui: CmdGUI in cmd_box_arr:
+	for gui: CommandGUI in cmd_box_arr:
 		_null_var = gui.command_pressed.connect(on_cmd_gui_pressed);
 	for queue_gui: Control in build_queue_container.get_children():
 		queue_gui.queue_pressed.connect(on_queue_pressed);
@@ -67,7 +67,7 @@ func on_selected_signal(unit: Node2D) ->void:
 		unit_container.hide();
 		object_being_built_control.hide();
 		build_queue_container.hide();
-		for cmd: CmdGUI in cmd_box_arr:
+		for cmd: CommandGUI in cmd_box_arr:
 			cmd.clear_data();
 		return;
 	#change the UI if this is not an ally/team unit
@@ -75,7 +75,7 @@ func on_selected_signal(unit: Node2D) ->void:
 		unit_label.text = str(unit.ENTITY_NAME, "Enemy");
 		unit_container.hide();
 		object_being_built_control.hide();
-		for cmd: CmdGUI in cmd_box_arr:
+		for cmd: CommandGUI in cmd_box_arr:
 			cmd.clear_data();
 		return;
 	unit_label.text = unit.ENTITY_NAME;

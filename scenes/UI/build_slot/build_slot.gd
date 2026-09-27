@@ -1,6 +1,8 @@
 class_name BuildSlot
 extends Control
-signal queue_pressed(slot: int);
+
+## Subscribers: [InputGUI] [br]
+signal slot_pressed(slot: int);
 
 @onready var texture_rect: TextureRect = $TextureRect
 @onready var button: Button = $Button
@@ -12,7 +14,7 @@ func _ready() -> void:
 	pass # Replace with function body.
 
 func on_press() -> void:
-	queue_pressed.emit(slot_num);
+	slot_pressed.emit(slot_num);
 
 func update_data(texture: Texture2D) -> void:
 	texture_rect.texture = texture;
