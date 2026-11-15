@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://qsudcscomium"]
 
-[ext_resource type="PackedScene" uid="uid://cnwcd7by7h4xh" path="res://functional/camera/camera_holder.tscn" id="1_pwp7i"]
+[ext_resource type="PackedScene" uid="uid://cnwcd7by7h4xh" path="res://scenes/game_scene_nodes/camera_controller/camera_controller.tscn" id="1_pwp7i"]
 [ext_resource type="Script" uid="uid://bb5cdfwtg4lad" path="res://_Misc/TestScenes/tile_getter.gd" id="3_kcaew"]
 [ext_resource type="PackedScene" uid="uid://c6dfs3vjaid25" path="res://functional/building_grid/building_grid.tscn" id="4_4ld8q"]
-[ext_resource type="Script" uid="uid://bdllmkufli582" path="res://functional/entity_holder/entity_holder.gd" id="4_um6lc"]
+[ext_resource type="Script" uid="uid://bdllmkufli582" path="res://scenes/game_scene_nodes/entity_holder/entity_holder.gd" id="4_um6lc"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_um6lc"]
 size = Vector3(50, 1, 50)

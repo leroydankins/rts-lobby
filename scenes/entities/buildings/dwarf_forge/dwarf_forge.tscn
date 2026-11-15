@@ -12,9 +12,8 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_dvfqx"]
 
-[node name="dwarf_forge" type="Area3D" unique_id=154392314 node_paths=PackedStringArray("highlight_mesh") groups=["building", "entity"]]
+[node name="dwarf_forge" type="Area3D" unique_id=154392314 groups=["building", "entity"]]
 script = ExtResource("1_iw83d")
-highlight_mesh = NodePath("HighlightMesh")
 metadata/_custom_type_script = "uid://jc1lhvqa7ftr"
 
 [node name="HighlightMesh" type="MeshInstance3D" parent="." unique_id=679848872]

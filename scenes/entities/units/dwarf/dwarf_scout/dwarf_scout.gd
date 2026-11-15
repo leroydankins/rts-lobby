@@ -1,7 +1,7 @@
 extends Unit
 
 
-var feed_resource : FeedResource = preload(GlobalConstants.ACTION_FEED_PATH)
+var action_log : ActionLog = preload(GlobalConstants.ACTION_LOG_PATH)
 
 #LOCAL VARIABLE, DO NOT SYNC ACROSS PLAYERS
 var interactable_array: Array = [];
@@ -51,7 +51,7 @@ func request_command(cmd_data: Dictionary) -> void:
 	#all unit specific commands like special abilities may be in here but for the most part we just queue the command
 	if(command_component.cmd_queue.size() == 1):
 		start_command();
-	feed_resource.add_message("Dwarf Scout requested  %s  command!" % cmd_data["name"])
+	action_log.add_message("Dwarf Scout requested  %s  command!" % cmd_data["name"])
 
 
 func start_command() -> void:
@@ -59,7 +59,7 @@ func start_command() -> void:
 	var t_pos: Vector3;
 	var tar: Node3D
 	aggro_component.can_aggro = false;
-	feed_resource.add_message("Dwarf Worker started  %s  command!" % cmd["name"])
+	action_log.add_message("Dwarf Worker started  %s  command!" % cmd["name"])
 	match cmd["command"]:
 		GlobalConstants.Commands.MOVE:
 			#assign location to local var so that we dont have to keep going through dictionary every frame
@@ -86,7 +86,7 @@ func start_command() -> void:
 			nav_component.set_target_position(target.global_position);
 			nav_component.is_navigating = true;
 			# Reassign command type based on entity
-			match target.ENTITY_TYPE:
+			match target.entity_type:
 				GlobalConstants.EntityType.UNIT:
 					#Is this unit an enemy? Attack, else, follow
 					if (target.team != team):
@@ -143,7 +143,7 @@ func finish_command() -> void:
 	#anim.play("RESET")
 	# sync this with network state
 	if(!command_component.is_queue_empty()):
-		feed_resource.add_message("Dwarf Scout finished  %s  command!" % command_component.cmd_queue[0]["name"])
+		action_log.add_message("Dwarf Scout finished  %s  command!" % command_component.cmd_queue[0]["name"])
 		command_component.end_command();
 	# reinit state data
 	set_collision_mask_value(UNIT_COLLISION_MASK, true)
@@ -175,7 +175,7 @@ func update_state() ->void:
 			finish_command();
 		GlobalConstants.Commands.FOLLOW:
 			# Finish command if it reaches a building
-			if(target.ENTITY_TYPE == GlobalConstants.EntityType.BUILDING):
+			if(target.entity_type == GlobalConstants.EntityType.BUILDING):
 				finish_command();
 			# Hold until they move again
 			else:
@@ -203,26 +203,28 @@ func attack_target() ->void:
 
 # combat
 # called by enemy unit or attack area?
-func take_damage(damage_int: int, attacking_team: int) -> bool:
-	if(!is_multiplayer_authority()):
-		return false;
+# Only portion of this is called by the authority?
+@rpc("authority", "call_local", "reliable")
+func take_damage(damage_int: int, attacking_team: int) -> void:
 	if(attacking_team == team):
 		# Do we care if the attack came from an enemy or teammate?
-		return false
+		return;
 	#later we will play death animations!!
 	var is_died: bool = health_component.take_damage(damage_int);
 	if(is_died):
-		#refund command queue
-		command_component.flush_command_queue();
-		# We should call the die method here
-		var entity_path: String = get_path();
-		get_tree().call_group("entity_holder","remove_entity", entity_path)
-		# play death animation
-		anim.stop();
+		# Call death animation play across network?
+		anim.play("RESET");
 		# Set up dying state
-		return true;
-	return false;
-
+		if(!is_multiplayer_authority()):
+			#refund command queue
+			command_component.flush_command_queue();
+			# We should call the die method here
+			var entity_path: String = get_path();
+			# Should this be done via RPC?
+			print("we died and called the entity older group")
+			get_tree().call_group("entity_holder","request_remove_entity", entity_path) # Called by authority
+		return;
+	return;
 func heal(heal_int: int, healing_node: Entity) -> void:
 	if(!is_multiplayer_authority()):
 		return;

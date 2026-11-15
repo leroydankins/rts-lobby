@@ -1,20 +1,19 @@
 [gd_scene format=3 uid="uid://dcrsb32jubfy7"]
 
 [ext_resource type="Script" uid="uid://cj63nfo41t2ou" path="res://scenes/game_scene/game_scene.gd" id="1_htyio"]
-[ext_resource type="PackedScene" uid="uid://4eb3wijjcde2" path="res://functional/command_controller/command_controller.tscn" id="2_htyio"]
-[ext_resource type="Script" uid="uid://bu4ldyopl3sww" path="res://scenes/game_scene/in_game_menu.gd" id="3_hqmgi"]
-[ext_resource type="Script" uid="uid://8bicp453oas5" path="res://functional/game_ui/input_gui.gd" id="3_htyio"]
-[ext_resource type="PackedScene" uid="uid://bs3rku8hs8tbe" path="res://scenes/UI/command_gui/command_gui.tscn" id="4_8hkwk"]
-[ext_resource type="PackedScene" uid="uid://dorecgrnqs4b3" path="res://scenes/UI/build_slot/build_slot.tscn" id="6_l0ewv"]
+[ext_resource type="PackedScene" uid="uid://4eb3wijjcde2" path="res://scenes/game_scene_nodes/command_controller/command_controller.tscn" id="2_htyio"]
 [ext_resource type="Script" uid="uid://b44m5w6m8g27k" path="res://scenes/game_scene/game_resource_panel.gd" id="7_htyio"]
-[ext_resource type="PackedScene" uid="uid://dtuj2ryvclld2" path="res://functional/entity_holder/entity_holder.tscn" id="9_3di6p"]
-[ext_resource type="PackedScene" uid="uid://cnwcd7by7h4xh" path="res://functional/camera/camera_holder.tscn" id="9_htyio"]
+[ext_resource type="PackedScene" uid="uid://cxg1yj3m7nu1l" path="res://scenes/game_ui/in_game_menu/in_game_menu.tscn" id="7_hunbn"]
+[ext_resource type="PackedScene" uid="uid://c733kp3dwxcwv" path="res://scenes/game_ui/resource_box/resource_box.tscn" id="8_7aaem"]
+[ext_resource type="PackedScene" uid="uid://dtuj2ryvclld2" path="res://scenes/game_scene_nodes/entity_holder/entity_holder.tscn" id="9_3di6p"]
+[ext_resource type="PackedScene" uid="uid://cnwcd7by7h4xh" path="res://scenes/game_scene_nodes/camera_controller/camera_controller.tscn" id="9_htyio"]
+[ext_resource type="PackedScene" uid="uid://b0dl72akbgt3t" path="res://scenes/game_ui/input_gui/input_gui.tscn" id="9_iprv4"]
 [ext_resource type="PackedScene" uid="uid://ccb4v6cwse3fm" path="res://assets/placeholder/level/level_ramp.tscn" id="10_wmxar"]
 [ext_resource type="PackedScene" uid="uid://dyfwf80o0ibyn" path="res://scenes/entities/resources/mineral_field.tscn" id="11_417fi"]
-[ext_resource type="PackedScene" uid="uid://cbj3123mjf2ru" path="res://scenes/UI/action_feed/action_feed.tscn" id="12_1ypwy"]
-[ext_resource type="PackedScene" uid="uid://brswtdtnw6m5q" path="res://functional/player_data_manager/player_data_manager.tscn" id="12_3di6p"]
+[ext_resource type="PackedScene" uid="uid://cbj3123mjf2ru" path="res://scenes/game_ui/action_feed/action_feed.tscn" id="12_1ypwy"]
+[ext_resource type="PackedScene" uid="uid://brswtdtnw6m5q" path="res://scenes/player_data_manager/player_data_manager.tscn" id="12_3di6p"]
 [ext_resource type="Script" uid="uid://me7gnw2pybgj" path="res://functional/map_grid/map_grid.gd" id="13_jytbd"]
-[ext_resource type="Script" uid="uid://cc6s15foyv78m" path="res://functional/state_manager/state_manager.gd" id="15_1ypwy"]
+[ext_resource type="Script" uid="uid://cc6s15foyv78m" path="res://scenes/game_scene_nodes/state_manager/state_manager.gd" id="15_1ypwy"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_wmxar"]
 vertices = PackedVector3Array(-56.5, 0.4375, -63.75, -55.25, 0.4375, -63.75, -54.25, 0.4375, -64, -74, 0.4375, -74, -57.5, 0.4375, -63.5, -64, 0.4375, -56.5, -62.75, 0.4375, -57.5, -61.75, 0.4375, -58.75, -59.75, 0.4375, -61.5, -60.75, 0.4375, -60, -63.25, 0.4375, 58, -64.75, 0.4375, 51, -65.25, 0.4375, 48.75, -74, 0.4375, 74, -62.75, 0.4375, 42.25, -61.75, 0.4375, 40, -64.75, 0.4375, -46.25, -65, 0.4375, 47.5, -64.5, 0.4375, 46.5, -65, 0.4375, -47.5, -64.75, 0.4375, -49.25, -64.5, 0.4375, -52.5, -64.25, 0.4375, -54.25, -64.25, 0.4375, -55.5, 28, 0.4375, -52, 39.25, 0.4375, -60.75, 40, 0.4375, -61.75, -46, 0.4375, 63.75, -45, 0.4375, 63.25, -46.5, 0.4375, 63.5, 56.5, 0.4375, 12.25, 56.75, 0.4375, 13.25, 57, 0.4375, 13.25, -41.75, 0.4375, -37.5, -42.5, 0.4375, -36.75, -41.75, 0.4375, -36.25, -40.75, 0.4375, -38.25, 58.5, 0.4375, 13.75, 59, 0.6875, 14, 59.75, 0.4375, 13.75, 58, 0.4375, 12.5, 36.5, 0.4375, -43, 36, 0.4375, -44, 35.25, 0.4375, -43.25, -51.5, 0.4375, -33.5, -50.75, 0.4375, -34.75, -52.25, 0.4375, -34.75, 53.75, 0.4375, -35.5, 52.5, 0.4375, -35.25, 51.75, 0.4375, -34.75, 64.75, 0.4375, 45.5, 64.75, 0.4375, 47, 74, 0.4375, 74, 60, 0.4375, 15, 60.5, 0.4375, 15.5, 61.75, 0.4375, 15.5, 29.5, 0.4375, -52.5, 30.5, 0.4375, -52.5, 31.5, 0.4375, -52.75, 47.75, 0.4375, -65, 49.5, 0.4375, -65.25, 74, 0.4375, -74, -48.75, 0.4375, -65.25, -47.5, 0.4375, -65, 38, 0.4375, -41.25, 31.25, 0.4375, -43, 29.25, 0.4375, -43, 42.75, 0.4375, -63, 44, 0.4375, -63.25, 44.75, 0.4375, -63.75, -39.75, 0.4375, -61.5, -39.25, 0.4375, -60.5, -38.5, 0.4375, -59.75, 39, 0.4375, 30.5, 40, 0.4375, 30.25, 55.5, 0.4375, 12.25, -53.25, 0.4375, -64.25, -52.25, 0.4375, -64.5, -52.25, 0.4375, 35, -51.25, 0.4375, 35.25, -50, 0.4375, 35.25, -49, 0.4375, 35.5, -47.75, 0.4375, 35.5, 28.25, 0.4375, -44.25, 29.5, 0.9375, -44.25, 30.5, 1.1875, -44.5, 30.25, 1.4375, -51.25, 28.25, 0.4375, -51.25, -38.5, 0.4375, -40.75, -39.25, 0.4375, -40, -40, 0.4375, -39, -41.5, 0.4375, -34.5, -41, 0.4375, -33, -44, 0.4375, 35.75, -43.25, 0.4375, 36.5, -42.25, 0.4375, 37.25, -30.75, 0.4375, 40.5, -41.5, 0.4375, 38, -40.5, 0.4375, 38.75, -39.75, 0.4375, 39.5, -38.75, 0.4375, 40.25, -32.5, 0.4375, 40.75, 40.5, 0.4375, -38.75, 39.75, 0.4375, -39.75, 39, 0.4375, -40.5, 37.5, 0.4375, -42.25, 34, 0.4375, -43.25, 33, 0.4375, -43.25, -37.5, 0.4375, -57.5, -37, 0.4375, -56.5, -36.25, 0.4375, -55.5, -38, 0.4375, -58.75, -35.75, 0.4375, -54.5, -35, 0.4375, -53.5, -53.25, 0.4375, -35.5, -54.25, 0.4375, -36, -55.5, 0.4375, -36.5, -61.25, 0.4375, -40.25, -61.75, 0.4375, -41.25, -62.5, 0.4375, -42.25, -60.75, 0.4375, -39, -63, 0.4375, -43.25, -63.75, 0.4375, -44.25, -60.75, 0.4375, 39.5, -59.75, 0.4375, 38.75, -49.5, 0.4375, -27.75, -58.75, 0.4375, 38.25, -57.75, 0.4375, 37.5, -56.75, 0.4375, 37, -55.75, 0.4375, 36.25, 61.25, 0.4375, -40.25, 60.5, 0.4375, -39.25, 60, 0.4375, -38.25, 33.25, 0.4375, -53, 35, 0.4375, -53, 35.25, 0.4375, -54.25, -63.5, 0.4375, 44.5, -63, 0.4375, 43.5, 59, 0.4375, -37.75, 57.75, 0.4375, -37.5, 56.75, 0.4375, -37, 50.25, 0.4375, -34.75, 49.25, 0.4375, -35.25, 48, 0.4375, -35.5, -46.5, 0.4375, -64.5, -45.5, 0.4375, -64, -44.25, 0.4375, -63.5, -43.25, 0.4375, -63, -42, 0.4375, -62.5, -41, 0.4375, -62, -56.5, 0.4375, -37, -57.75, 0.4375, -37.5, -50, 0.4375, -29.25, -62.25, 0.4375, 41.25, -36, 0.4375, -43.5, -37, 0.4375, -42.75, -37.75, 0.4375, -41.75, -38, 0.4375, 41.25, -37, 0.4375, 42, -34, 0.4375, 41.25, -35, 0.4375, -52, -35.25, 0.4375, -51, -35.25, 0.4375, -49.5, -35.5, 0.4375, -48.5, -35.5, 0.4375, -47, -35.75, 0.4375, -46, -35.75, 0.4375, -44.5, 27.75, 0.4375, -43, -46.5, 0.4375, 35.5, -45.5, 0.4375, 35.75, -54.5, 0.4375, 35.75, -53.5, 0.4375, 35, 62.75, 0.4375, -42.25, 36, 0.4375, -55.25, 36.75, 0.4375, -56.25, 37.25, 0.4375, -57.5, 38, 0.4375, -58.5, 38.75, 0.4375, -59.5, 62.25, 0.4375, 18, 61, 0.4375, 40, 62.25, 0.4375, 41.75, -51, 0.4375, -32.25, -50.5, 0.4375, -30.75, -64.25, 0.4375, -45.25, -35.5, 0.4375, 41.75, 53, 0.4375, -64.5, 54.5, 0.4375, -64, 57, 0.4375, -63.5, -64, 0.4375, 45.5, 55.75, 0.4375, -36.5, 41.25, 0.4375, -37.75, -40.75, 0.4375, -31.25, -40.25, 0.4375, -29.5, 62, 0.4375, -41.25, 46.75, 0.4375, -35.75, -50, 0.4375, -65, 51.25, 0.4375, -64.75, -58.75, 0.4375, -38, -59.75, 0.4375, -38.5, 54.75, 0.4375, -36, -58.5, 0.4375, -62.25, 45.5, 0.4375, -36, 42, 0.4375, -36.75, -51, 0.4375, -64.75, -55.5, 0.4375, 63.5, -54.25, 0.4375, 63.5, -55.75, 0.4375, 62.75, -56.25, 0.4375, 63.25, 44.25, 0.4375, -36.25, 47.75, 0.4375, 28.5, 55.25, 0.4375, 13.25, -41.75, 0.6875, -29.75, -48.75, 1.1875, -29.75, -48.5, 0.4375, -28.25, 39.25, 0.4375, 31.75, 65, 0.4375, -47, 40.5, 0.9375, 31.25, 47.5, 1.4375, 30.75, 47.5, 0.9375, 29.5, 43, 0.4375, -36.5, 39.5, 0.4375, 33, 45.75, 0.4375, -64.25, 60.25, 0.4375, -60.5, 61, 0.4375, -59.5, 61.75, 0.4375, -58.75, 56, 0.4375, -63.5, 62.75, 0.4375, -58, 59.5, 0.4375, -61.5, -57.25, 0.4375, 62, 58, 0.4375, -63.25, 46.75, 0.4375, -64.5, 41, 0.4375, -62, 42, 0.4375, -62.5, 47.25, 3.4375, 61.25, 46, 3.4375, 60.25, 45.75, 3.4375, 63.25, 47.25, 3.4375, 63.75, -53.5, 3.4375, -60.5, -52.75, 3.4375, -59.75, -52.5, 3.4375, -60, -52.25, 3.4375, -61.25, -53, 3.4375, -63.5, -54.25, 3.4375, -63.25, -49.25, 3.4375, -60.5, -48.5, 3.4375, -60.5, -48.25, 3.4375, -61.25, -49.5, 3.4375, -61.5, -51.75, 3.4375, -63.75, -47.25, 3.4375, -60, -47, 3.4375, -59.5, -46, 3.4375, -60.25, -45.5, 3.4375, -63.25, -47.25, 3.4375, -61.25, -51.25, 3.4375, -60.25, -50.75, 3.4375, -60.5, -50.5, 3.4375, -61.5, -50.5, 3.4375, -64, -47.25, 3.4375, -64, -49.25, 3.4375, -64.5, -48, 3.4375, -64.5, -48.75, 0.4375, -64, -47.5, 0.4375, -64, -48.5, 0.4375, -64.5, -49.75, 0.4375, -64.25, 46.25, 3.4375, -60.5, 47.25, 3.4375, -59.75, 47.5, 3.4375, -60, 47.75, 3.4375, -61.25, 47, 3.4375, -63.75, 45.5, 3.4375, -63.25, 50.5, 3.4375, -61.5, 50.75, 3.4375, -60.5, 51.5, 3.4375, -60.5, 52.25, 3.4375, -61.25, 52.5, 3.4375, -63.75, 51.5, 3.4375, -64, 48.75, 3.4375, -60.25, 49.25, 3.4375, -60.5, 49.5, 3.4375, -61.5, 50.5, 3.4375, -64.25, 49.5, 3.4375, -64.5, 48.25, 3.4375, -64.5, 49.25, 0.4375, -64, 50.5, 0.4375, -64, 49.5, 0.4375, -64.25, 47.5, 0.4375, -64, 46.5, 0.4375, -63.75, 48.25, 0.4375, -63.75, 48.5, 0.4375, -64.5, 49.5, 3.4375, -59.75, 48.25, 3.4375, -59.5, 50.5, 3.4375, -59.75, 52.5, 3.4375, -59.75, 63.5, 3.4375, -54.75, 62, 3.4375, -57.5, 61.25, 3.4375, -58.25, 53, 3.4375, -61, 53, 3.4375, -59.5, 54, 3.4375, -60.25, 35.25, 3.4375, -51.5, 36, 3.4375, -44.75, 36.75, 3.4375, -44, 53.5, 3.4375, -58.5, 46.25, 3.4375, -58.75, 48.25, 3.4375, -36.25, 49.25, 3.4375, -36, 52.5, 3.4375, -35.75, 63.5, 3.4375, -56, 62.75, 3.4375, -56.75, 41.25, 3.4375, -38.5, 42, 3.4375, -37.5, 43, 3.4375, -37.25, 60, 3.4375, -39.75, 60.75, 3.4375, -40.5, 61.25, 3.4375, -41.5, 62.25, 3.4375, -43.5, 63, 3.4375, -44.25, 63.5, 3.4375, -45.25, 64, 3.4375, -48.75, 64, 3.4375, -50, 63.75, 3.4375, -51, 60.75, 3.4375, -59.25, 60, 3.4375, -60, 33.75, 2.6875, -51.5, 32.5, 2.1875, -51.5, 31.5, 1.9375, -51.25, 46, 3.4375, -36.5, 47, 3.4375, -36.25, 50.25, 3.4375, -35.5, 51.5, 3.4375, -35.5, 45.5, 3.4375, -59.75, 42.75, 3.4375, -62, 41.25, 3.4375, -61.5, 63.75, 3.4375, -52.5, 63.75, 3.4375, -53.75, 37.5, 3.4375, -43, 38.25, 3.4375, -42.25, 39, 3.4375, -41.25, 39.75, 3.4375, -40.5, 58.5, 3.4375, -61.5, 58, 3.4375, -62.5, 56.5, 3.4375, -62.75, 40, 3.4375, -60.75, 39.5, 3.4375, -59.75, 31.75, 1.6875, -44.5, 33, 2.1875, -44.75, 64.25, 3.4375, -46.25, 64.25, 3.4375, -47.75, 55, 3.4375, -63, 53.75, 3.4375, -63.5, 39, 3.4375, -59, 37.5, 3.4375, -56.5, 57.75, 3.4375, -38, 59.5, 3.4375, -38.75, 38, 3.4375, -57.5, 54.25, 3.4375, -36.5, 45, 3.4375, -36.75, 44, 3.4375, -62.75, 44, 3.4375, -37, 59.25, 3.4375, -60.75, 37, 3.4375, -55.75, 36, 3.4375, -54.25, 35.75, 3.4375, -52.75, 61.75, 3.4375, -42.5, 56, 3.4375, -37.25, 54.75, 3.4375, -59.25, 34.5, 2.9375, -44.75, 40.5, 3.4375, -39.5, -50.5, 3.4375, -59.75, -51.75, 3.4375, -59.5, -53.25, 3.4375, -58.75, -48.25, 3.4375, -59.75, -49.5, 3.4375, -59.75, -64, 3.4375, -49, -64.25, 3.4375, -47.75, -63, 3.4375, -44.75, -62.5, 3.4375, -43.75, -61, 3.4375, -58.75, -61.75, 3.4375, -58, -63.5, 3.4375, -55.25, -46, 3.4375, -58.5, -63.75, 3.4375, -51.5, -55, 3.4375, -37, -41.75, 3.4375, -38.25, -36.25, 3.4375, -48.5, -60.25, 3.4375, -40, -59.75, 3.4375, -39, -58.75, 3.4375, -38.75, -57.75, 3.4375, -38.25, -57, 3.4375, -37.75, -56, 3.4375, -37.25, -50.25, 3.4375, -35.75, -54, 3.4375, -36.5, -53.25, 3.4375, -36, -52.25, 3.4375, -35.5, -51.25, 3.4375, -35.5, -37.5, 3.4375, -56.25, -38, 3.4375, -57.25, -39.75, 3.4375, -60, -64.25, 3.4375, -46.5, -63.5, 3.4375, -45.75, -37.75, 3.4375, -42.75, -36.75, 3.4375, -43.5, -36.5, 3.4375, -44.5, -38.5, 3.4375, -58.25, -39, 3.4375, -59.25, -58.25, 3.4375, -62, -59, 3.4375, -61.25, -59.5, 3.4375, -60.25, -61.5, 3.4375, -41.75, -61, 3.4375, -40.75, -62.5, 3.4375, -57.25, -63.25, 3.4375, -56.5, -43.25, 3.4375, -36.5, -42.5, 3.4375, -37.25, -40, 3.4375, -40, -39.25, 3.4375, -40.75, -38.5, 3.4375, -41.75, -35.75, 3.4375, -52, -35.75, 3.4375, -53.5, -36.5, 3.4375, -54.25, -56, 3.4375, -63, -57.5, 3.4375, -62.75, -40.75, 3.4375, -39, -40.25, 3.4375, -61, -41.75, 3.4375, -61.5, -36.5, 3.4375, -46, -36.25, 3.4375, -47, -36, 3.4375, -49.5, -36, 3.4375, -51, -63.5, 3.4375, -54, -63.75, 3.4375, -52.75, -64, 3.4375, -50.25, -43, 3.4375, -62, -44.25, 3.4375, -62.75, -45.25, 3.4375, -59.5, -62, 3.4375, -42.75, -37, 3.4375, -55.25, -54.5, 3.4375, -59.5, -60.25, 3.4375, -59.5, 57.25, 0.4375, -61.75, 58.75, 0.4375, -61, 57.75, 0.4375, -62.5, 56, 0.4375, -62.75, -39.5, 0.4375, -58.75, -38.75, 0.4375, -58, -39.25, 0.4375, -59.5, -40.25, 0.4375, -59.5, -40, 0.4375, -60.75, -41.5, 0.4375, -61.25, -41, 0.4375, -60.25, -63.5, 0.4375, -55.25, -63.25, 0.4375, -54.25, -62.75, 0.4375, -55.5, -63, 0.4375, -56.25, -62, 0.4375, -56.75, -62.25, 0.4375, -57.25, 64.75, 0.4375, -49, 64.75, 0.4375, -48, 61, 0.4375, 17, 61.25, 0.4375, 17.25, 49.5, 3.4375, 61.5, 48.25, 3.4375, 61.25, 48.75, 3.4375, 64.5, 51.25, 3.4375, 60.25, 50.75, 3.4375, 60.5, 50.5, 3.4375, 61.5, 51.5, 3.4375, 64, 53, 3.4375, 63.75, 52.25, 3.4375, 61.25, -64.5, 0.4375, -51, 49.5, 0.4375, 64.5, 51, 0.4375, 64.25, 49.75, 0.4375, 64, 48.25, 0.4375, 64, -46.75, 0.4375, 64.25, -48.25, 0.4375, 63.75, 35.75, 0.4375, -53.5, 36, 0.4375, -52.5, 36.5, 0.4375, -53.75, 36.25, 0.4375, -54.25, -36.25, 0.4375, -50.5, -36.25, 0.4375, -49.25, -36, 0.4375, -50.25, -35.75, 0.4375, -53, -36.25, 0.4375, -53.75, -36.25, 0.4375, -52.75, -35.75, 0.4375, -51.5, -36.25, 0.4375, -51.5, 35, 0.4375, -50.25, 35.25, 0.4375, -49.25, 35.25, 0.4375, -50.5, 35, 0.4375, -51.5, 35.5, 0.4375, -48.25, 35.25, 0.4375, -49, 35.25, 0.4375, -48, 35.25, 0.4375, -45.5, 35.75, 0.4375, -44.75, 35.75, 0.4375, -46, 35.5, 0.4375, -47, 35.25, 0.4375, -46.75, -64.25, 0.4375, -46.75, -63.25, 0.4375, -45.5, -63.5, 0.4375, -47.25, -64.25, 0.4375, -48.5, 63.5, 0.4375, -46.5, 63.5, 0.4375, -45.75, 64.25, 0.4375, -46.5, 64, 0.4375, -47.75, 57.75, 0.4375, -38.75, 57, 0.4375, -38.25, 58.25, 0.4375, -38.5, 58.75, 0.4375, -39.25, 59.75, 0.4375, -39, 60.25, 0.4375, -40, -42.75, 2.4375, -34, -42.75, 2.6875, -35, -49.75, 3.1875, -34.5, -49.5, 2.4375, -32.75, -49, 1.9375, -31.5, -42, 1.1875, -31.25, -42.5, 1.9375, -33, -44.025, 1.4375, -32.025, 50.5, 0.4375, -35.75, 51.5, 0.4375, -35.5, 50.75, 0.4375, -36, 49.5, 0.4375, -36, 58.5, 0.4375, 14.75, 57.5, 0.4375, 14.25, 60.25, 0.4375, 16.5, 60.75, 0.4375, 18.25, 59.25, 0.4375, 15.5, 48.25, 0.4375, 29, 59.75, 0.4375, 38.25, 60.25, 0.4375, 39.25, 64.5, 0.4375, -45.75, 64, 0.4375, -44.5, 62.75, 0.4375, 42.75, 63.25, 0.4375, 43.75, 64, 0.4375, 44.5, 63.5, 0.4375, -57, 64.25, 0.4375, -56, 61.5, 0.4375, 18.75, 55.25, 0.4375, 36.25, 56.25, 0.4375, 36.75, 57.5, 0.4375, 37.25, 58.75, 0.4375, 37.5, 49.75, 0.4375, 33.25, 50.25, 0.4375, 34.75, 51.5, 0.4375, 35, 52.75, 0.4375, 35.5, 54, 0.4375, 35.75, 48.75, 0.4375, 30.25, 49.25, 0.4375, 31.75, 48.5, 2.9375, 34.25, 48.25, 2.4375, 33, 47.75, 1.9375, 32, 41, 1.4375, 32.25, 41.25, 1.9375, 33.5, 42, 2.9375, 36, 41.5, 2.4375, 34.75, 49, 3.4375, 35.5, 49.5, 0.4375, 65.25, 48.25, 0.4375, 65, -40.75, 0.4375, 61.75, -41.75, 0.4375, 62, -42.5, 0.4375, 62.75, 40.25, 0.4375, 38.75, 41, 0.4375, 38, 40.5, 0.4375, 36.75, 36.25, 0.4375, 43.75, 37, 0.4375, 43, 37.5, 0.4375, 42, 38.25, 0.4375, 41.25, 39, 0.4375, 40.5, 39.5, 0.4375, 39.5, 44.75, 0.4375, 64, 44, 0.4375, 63.25, 42.75, 0.4375, 63, 35.25, 0.4375, 49.5, 35.5, 0.4375, 48.5, 35.5, 0.4375, 47.25, 36.75, 0.4375, 56.25, 36, 0.4375, 55.25, 35.25, 0.4375, 54.5, 37.25, 0.4375, 57.25, 39.75, 0.4375, 61.25, 39.25, 0.4375, 60.25, 38.5, 0.4375, 59.25, 38, 0.4375, 58.25, -34.75, 0.4375, 51.5, -35.25, 0.4375, 52.5, -35.5, 0.4375, 53.75, -33.25, 0.4375, 51, -37.5, 0.4375, 57.75, -38, 0.4375, 58.75, -38.25, 0.4375, 60, 47.25, 0.4375, 64.5, 46, 0.4375, 64.25, 41.75, 0.4375, 62.5, 40.5, 0.4375, 62.25, 40.25, 0.4375, 35.5, 40, 0.4375, 34, -43.5, 0.4375, 63, -45, 0.4375, 64.25, 35.5, 0.4375, 44.5, -37, 0.4375, 56.75, 35.25, 0.4375, 50.75, -28.75, 0.4375, 49.5, -63.5, 0.4375, 56.75, -64.25, 0.4375, 53.25, 35.5, 0.4375, 45.75, -36.5, 0.4375, 55.75, -36, 0.4375, 54.75, -31.75, 0.4375, 50.5, 56.5, 0.4375, 63.5, 55.25, 0.4375, 63.75, 53, 0.4375, 64.5, -30.25, 0.4375, 50, 51.75, 0.4375, 64.75, 35.25, 0.4375, 52, -32.75, 1.6875, 42.25, -32.25, 2.1875, 49, -30.75, 1.6875, 48.75, -31.5, 1.1875, 42, 35.25, 0.4375, 53.25, -29.25, 0.9375, 48.5, -30.5, 0.9375, 41.5, -29.025002, 0.4375, 42.975, -17.009289, 0.4375, 40.02324, 50.5, 3.4375, 59.75, 51.75, 3.4375, 59.5, 52.5, 3.4375, 60, 52.75, 3.4375, 59.75, 48.25, 3.4375, 59.75, 48.5, 3.4375, 60.5, 49.25, 3.4375, 60.5, 49.5, 3.4375, 59.75, 63.75, 3.4375, 51.75, 64, 3.4375, 49.25, 64, 3.4375, 48, 47, 3.4375, 59.5, 47.25, 3.4375, 60, 42.25, 3.4375, 37.5, 59.75, 3.4375, 39.25, 59.25, 3.4375, 38.5, 58.25, 3.4375, 38, 57.25, 3.4375, 37.75, 56, 3.4375, 37.5, 60.25, 3.4375, 40.25, 57.25, 3.4375, 62.5, 58.25, 3.4375, 62.25, 59, 3.4375, 61.5, 40.25, 3.4375, 60.5, 40.75, 3.4375, 61.5, 41.75, 3.4375, 62, 43.25, 3.4375, 62.25, 45.25, 3.4375, 59.25, 37, 3.4375, 43.75, 36.25, 3.4375, 44.5, 36.25, 3.4375, 45.75, 53.75, 3.4375, 58.75, 64, 3.4375, 46.75, 64, 3.4375, 45.5, 63.25, 3.4375, 44.75, 55.25, 3.4375, 37, 54, 3.4375, 36.75, 53.25, 3.4375, 36.25, 52, 3.4375, 36, 37.25, 3.4375, 56, 37.75, 3.4375, 57, 38.5, 3.4375, 57.75, 36, 3.4375, 52, 36, 3.4375, 53.25, 39, 3.4375, 58.75, 39.5, 3.4375, 59.75, 60.25, 3.4375, 59.75, 61, 3.4375, 59, 61.5, 3.4375, 58, 62.25, 3.4375, 57.25, 62.75, 3.4375, 56.25, 62.75, 3.4375, 43.75, 62, 3.4375, 43, 61.5, 3.4375, 42, 61, 3.4375, 41, 63.75, 3.4375, 55.5, 63.75, 3.4375, 54.25, 36.25, 3.4375, 48.5, 36, 3.4375, 49.5, 36, 3.4375, 50.75, 41.25, 3.4375, 38.25, 40.75, 3.4375, 39.25, 40, 3.4375, 40.25, 39.25, 3.4375, 41, 38.5, 3.4375, 42, 37.75, 3.4375, 42.75, 36.25, 3.4375, 47.25, 51.25, 3.4375, 35.5, 49.75, 3.4375, 35.5, 46, 3.4375, 58.5, 64, 3.4375, 50.75, 44.5, 3.4375, 62.75, 53.75, 3.4375, 60.5, 54.25, 3.4375, 63.25, 55.25, 3.4375, 63, 59.5, 3.4375, 60.5, 54.5, 3.4375, 59.5, 56.25, 3.4375, 62.75, 36, 3.4375, 54.5, 63.75, 3.4375, 53, -49.5, 3.4375, 59.75, -49.25, 3.4375, 60.5, -48.75, 3.4375, 60.25, -48.25, 3.4375, 59.5, -47.5, 3.4375, 60, -47.25, 3.4375, 59.75, -46.75, 3.4375, 58.75, -51.75, 3.4375, 59.75, -51.5, 3.4375, 60.5, -50.75, 3.4375, 60.5, -50.5, 3.4375, 59.75, -63.25, 3.4375, 54.25, -63, 3.4375, 55.25, -61.5, 3.4375, 58.5, -53, 3.4375, 59.5, -52.75, 3.4375, 60, -45.5, 3.4375, 59.5, -41.75, 3.4375, 61.25, -37.75, 3.4375, 56.75, -37, 3.4375, 54.75, -35.75, 3.4375, 50.25, -64, 3.4375, 46.75, -63.75, 3.4375, 52.25, -63.5, 3.4375, 53.25, -63, 3.4375, 45.25, -56.25, 3.4375, 37.25, -57, 3.4375, 37.75, -57.75, 3.4375, 38.5, -55.25, 3.4375, 36.75, -36.5, 3.4375, 53.75, -36, 3.4375, 53, -35.5, 3.4375, 52, -53.5, 3.4375, 35.75, -54.5, 3.4375, 36.25, -48, 3.4375, 36.25, -49.75, 3.4375, 36, -58.75, 3.4375, 38.75, -59.5, 3.4375, 39.5, -60.5, 3.4375, 39.75, -61.25, 3.4375, 40.5, -61.5, 3.4375, 41.5, -37.25, 3.4375, 55.75, -43.25, 3.4375, 37.25, -44, 3.4375, 36.5, -45.25, 3.4375, 36.5, -62.25, 3.4375, 43.25, -62.75, 3.4375, 44.25, -53.5, 3.4375, 58.5, -33.75, 2.1875, 42.5, -35, 2.6875, 42.5, -36, 3.1875, 42.75, -37, 3.4375, 43, -37.75, 3.4375, 42, -38.75, 3.4375, 41.25, -40.5, 3.4375, 39.75, -41.25, 3.4375, 38.75, -42.25, 3.4375, 38, -62.75, 3.4375, 56.25, -62.75, 3.4375, 57.5, -64.5, 3.4375, 48, -64.5, 3.4375, 49.5, -64, 3.4375, 51.25, -39.75, 3.4375, 40.5, -46.25, 3.4375, 36.5, -38.75, 3.4375, 59.5, -38, 3.4375, 57.75, -40.25, 3.4375, 60.5, -44.5, 3.4375, 63, -43, 3.4375, 62.25, -34.25, 2.9375, 49.5, -33.25, 2.6875, 49.25, -60.25, 3.4375, 59.5, -59.25, 3.4375, 60.75, -57.75, 3.4375, 61.75, -54.75, 3.4375, 59.25, -51.5, 3.4375, 35.75, -50.75, 0.4375, 36.25, -49.5, 0.4375, 36.25, -50.5, 0.4375, 36, -51.75, 0.4375, 36, -51.75, 0.4375, 36.25, -53, 0.4375, 36.25, -53.75, 0.4375, 36, -59.5, 0.4375, 40, -58, 0.4375, 39, -59.75, 0.4375, 39.5, -61.25, 0.4375, 40.75, -61.25, 0.4375, 41.5, -60.5, 0.4375, 41.25, 63.25, 0.4375, 46, 64, 0.4375, 47.75, 64, 0.4375, 45.75, 62.75, 0.4375, 44.25, 58.75, 0.4375, 62.75, 57.5, 0.4375, 63, 58.75, 0.4375, -62.5, -64.5, 0.4375, 48.25, -64, 0.4375, 49.75, -64, 0.4375, 47.75, 36.25, 0.4375, 51.25, 36, 0.4375, 50.5, 36, 0.4375, 51.5, 36, 0.4375, 52.75, 36.5, 0.4375, 54.5, 36.25, 0.4375, 53.5, 36.25, 0.4375, 52.5, -36, 0.4375, 51.5, -36, 0.4375, 52.25, -35.5, 0.4375, 51.75, -35.5, 0.4375, 51, 60.25, 0.4375, 61, -56.5, 0.4375, 64, -57.25, 0.4375, 63, -58, 0.4375, 62.25, -59, 0.4375, 61.5, -63.75, 0.4375, 55.5, -64, 0.4375, 54.25, -59.75, 0.4375, 60.75, -61, 0.4375, 60.25, -65, 0.4375, 49.75, -64.5, 0.4375, 52, 64.75, 0.4375, 48.75, 64.75, 0.4375, 50.5, 64.5, 0.4375, 53.5, 64.5, 0.4375, 55.5, 63.5, 0.4375, 56.25, 63, 0.4375, 57.25, 62.25, 0.4375, 58.25, 61.5, 0.4375, 59, 60.75, 0.4375, 60, 59.25, 0.4375, 61.75, 50.5, 0.4375, 65, 54, 0.4375, 64, 61.5, 0.4375, 41, -39.25, 0.4375, 60.5, -40, 0.4375, 61, 63.75, 0.4375, 55.25, 63.5, 0.4375, 53.5, 63, 0.4375, 54.75, 62.5, 0.4375, 55.75, 62.75, 0.4375, 56.5, 41.5, 0.4375, 61.5, 42.5, 0.4375, 62, 41.75, 0.4375, 61.25, 40.25, 0.4375, 59.75, 39.5, 0.4375, 59, 40, 0.4375, 60, 41, 0.4375, 60.5, 40.5, 0.4375, 61, -51.75, 3.4375, 61.25, -50.5, 3.4375, 61.5, -49.5, 3.4375, 64, -49.5, 3.4375, 61.5, -54, 3.4375, 60.25, -52.75, 3.4375, 61.25, -46.25, 3.4375, 60.5, -54, 3.4375, 63.5, -52.25, 3.4375, 63.75, -47.75, 3.4375, 61.25, -46.5, 3.4375, 64.25, -45.5, 3.4375, 63.75, -48.5, 3.4375, 64.25, -50.5, 3.4375, 64, -57, 3.4375, 62.75, -56, 3.4375, 63.5, 50.25, 3.4375, 64.5, 63.25, 0.4375, -43.5, 64.25, 0.4375, -54.5, 64.5, 0.4375, -52.75, 64.75, 0.4375, -51, 64.5, 0.4375, 52, -61.5, 0.4375, 59.25, -62.25, 0.4375, 58.5, -53, 0.4375, 64.5, -54.5, 0.4375, 64.25, -55.75, 0.4375, 64.25, -46.25, 0.4375, 64.75, -47.5, 0.4375, 65, -49.25, 0.4375, 64.75, -51.25, 0.4375, 64.75)
@@ -45,57 +44,6 @@ sky_material = SubResource("ProceduralSkyMaterial_htyio")
 background_mode = 2
 sky = SubResource("Sky_wmxar")
 tonemap_mode = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqmgi"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.20392157, 0.28627452, 0.32156864, 0.7764706)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dgii4"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.15294118, 0.15294118, 0.15294118, 0.17254902)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_417fi"]
-bg_color = Color(0.19607843, 0.19607843, 0.19607843, 1)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_1m0tl"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_0rkmp"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_6n0iw"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_aoxnv"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_q6uga"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_55a1q"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_q6pmg"]
-size = Vector2(48, 48)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_300to"]
-size = Vector2(48, 48)
 
 [sub_resource type="LabelSettings" id="LabelSettings_y4wg2"]
 font_size = 12
@@ -249,114 +197,8 @@ environment = SubResource("Environment_417fi")
 
 [node name="UI_Layer" type="CanvasLayer" parent="." unique_id=1393648557]
 
-[node name="InGameMenu" type="Control" parent="UI_Layer" unique_id=777341951]
-process_mode = 3
+[node name="InGameMenu" parent="UI_Layer" unique_id=877775643 instance=ExtResource("7_hunbn")]
 visible = false
-z_index = 1
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-script = ExtResource("3_hqmgi")
-
-[node name="MenuContainer" type="PanelContainer" parent="UI_Layer/InGameMenu" unique_id=1685572622]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.4
-anchor_top = 0.3
-anchor_right = 0.6
-anchor_bottom = 0.6
-offset_left = -0.41601563
-offset_top = 0.08798218
-offset_right = 0.4159546
-offset_bottom = 23.087982
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hqmgi")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="UI_Layer/InGameMenu/MenuContainer" unique_id=1106190662]
-layout_mode = 2
-
-[node name="ResultLabel" type="Label" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer" unique_id=1063385812]
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 32
-text = "[Result]"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ReturnContainer" type="MarginContainer" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer" unique_id=1463113382]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 2
-
-[node name="ReturnToGame" type="Button" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer/ReturnContainer" unique_id=2024311975]
-layout_mode = 2
-text = "Return To Game
-"
-
-[node name="ResumeContainer" type="MarginContainer" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer" unique_id=129262309]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 2
-
-[node name="ResumeGame" type="Button" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer/ResumeContainer" unique_id=623348564]
-layout_mode = 2
-text = "Resume Game"
-
-[node name="ScoreContainer" type="MarginContainer" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer" unique_id=1714133826]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 2
-
-[node name="ScoreScreen" type="Button" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer/ScoreContainer" unique_id=643243881]
-layout_mode = 2
-text = "Score Screen
-"
-
-[node name="OptionsContainer" type="MarginContainer" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer" unique_id=1948107813]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 2
-
-[node name="Options" type="Button" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer/OptionsContainer" unique_id=8821981]
-layout_mode = 2
-text = "Options"
-
-[node name="QuitContainer" type="MarginContainer" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer" unique_id=1729677627]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 2
-
-[node name="QuitGame" type="Button" parent="UI_Layer/InGameMenu/MenuContainer/VBoxContainer/QuitContainer" unique_id=1620844896]
-layout_mode = 2
-text = "Quit"
-
-[node name="PausePanel" type="Panel" parent="UI_Layer/InGameMenu" unique_id=1633374002]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_dgii4")
-metadata/_edit_lock_ = true
 
 [node name="GameClock" type="Label" parent="UI_Layer" unique_id=987352568]
 anchors_preset = 5
@@ -368,269 +210,7 @@ offset_bottom = 23.0
 grow_horizontal = 2
 text = "CLOCK"
 
-[node name="ResourceBox" type="HBoxContainer" parent="UI_Layer" unique_id=1345797882]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -76.0
-offset_bottom = 23.0
-grow_horizontal = 0
-alignment = 2
-
-[node name="MineralsLabel" type="Label" parent="UI_Layer/ResourceBox" unique_id=386228503]
-layout_mode = 2
-text = "Minerals: "
-
-[node name="GasLabel" type="Label" parent="UI_Layer/ResourceBox" unique_id=1886761181]
-layout_mode = 2
-text = "Gas: "
-
-[node name="TeamLabel" type="Label" parent="UI_Layer/ResourceBox" unique_id=1687290350]
-layout_mode = 2
-text = "Team: "
-
-[node name="InputGUI" type="Control" parent="UI_Layer" unique_id=1011680915]
-layout_mode = 3
-anchor_top = 0.74200004
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("3_htyio")
-
-[node name="Control" type="Control" parent="UI_Layer/InputGUI" unique_id=2019282043]
-layout_mode = 1
-anchor_left = 0.00234375
-anchor_top = -0.15855506
-anchor_right = 1.0
-anchor_bottom = 0.98922276
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="CommandMarginContainer" type="MarginContainer" parent="UI_Layer/InputGUI/Control" unique_id=831888129]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.83400005
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -0.018066406
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
-
-[node name="Panel" type="Panel" parent="UI_Layer/InputGUI/Control/CommandMarginContainer" unique_id=1386810572]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_417fi")
-
-[node name="CommandContainer" type="GridContainer" parent="UI_Layer/InputGUI/Control/CommandMarginContainer" unique_id=1436028651]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-columns = 4
-
-[node name="CommandGUI" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=341317300 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI2" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=667436410 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI3" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=791985337 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI4" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=987697369 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI5" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=692223723 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI6" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=762487800 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI7" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=1051845611 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI8" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=1173001282 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI9" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=2022557068 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI10" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=1405534698 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI11" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=1437487541 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="CommandGUI12" parent="UI_Layer/InputGUI/Control/CommandMarginContainer/CommandContainer" unique_id=1147797454 instance=ExtResource("4_8hkwk")]
-layout_mode = 2
-
-[node name="UnitHBox" type="HBoxContainer" parent="UI_Layer/InputGUI/Control" unique_id=1750061319]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.162
-anchor_right = 0.83400005
-anchor_bottom = 1.0
-offset_left = 0.12599182
-offset_right = -0.018066406
-grow_horizontal = 2
-grow_vertical = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="SelectedUnitBox" type="MarginContainer" parent="UI_Layer/InputGUI/Control/UnitHBox" unique_id=1670278067]
-custom_minimum_size = Vector2(192, 0)
-layout_mode = 2
-theme_override_constants/margin_left = 2
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 2
-theme_override_constants/margin_bottom = 4
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel" type="Panel" parent="UI_Layer/InputGUI/Control/UnitHBox/SelectedUnitBox" unique_id=1683033704]
-layout_mode = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="UI_Layer/InputGUI/Control/UnitHBox/SelectedUnitBox" unique_id=738416266]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="UnitPreview" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/SelectedUnitBox/HBoxContainer" unique_id=1556179650]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_1m0tl")
-stretch_mode = 2
-
-[node name="UnitLabel" type="Label" parent="UI_Layer/InputGUI/Control/UnitHBox/SelectedUnitBox/HBoxContainer" unique_id=671069139]
-layout_mode = 2
-text = "CurrentUnit"
-
-[node name="MarginContainer" type="MarginContainer" parent="UI_Layer/InputGUI/Control/UnitHBox" unique_id=326874998]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/margin_left = 2
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 2
-theme_override_constants/margin_bottom = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel" type="Panel" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer" unique_id=1028838982]
-layout_mode = 2
-
-[node name="UnitContainer" type="HFlowContainer" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer" unique_id=121723564]
-layout_mode = 2
-
-[node name="TextureRect" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=359007036]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_0rkmp")
-stretch_mode = 2
-
-[node name="TextureRect2" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=1044881260]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_6n0iw")
-stretch_mode = 2
-
-[node name="TextureRect3" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=1186145153]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_aoxnv")
-stretch_mode = 2
-
-[node name="TextureRect4" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=811312883]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_q6uga")
-stretch_mode = 2
-
-[node name="TextureRect5" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=573729787]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_55a1q")
-stretch_mode = 2
-
-[node name="TextureRect6" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=1947152405]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_q6pmg")
-stretch_mode = 2
-
-[node name="TextureRect7" type="TextureRect" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/UnitContainer" unique_id=2100879365]
-custom_minimum_size = Vector2(48, 48)
-layout_mode = 2
-texture = SubResource("PlaceholderTexture2D_300to")
-stretch_mode = 2
-
-[node name="ObjectBeingBuiltControl" type="HBoxContainer" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer" unique_id=1175447135]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="BuildSlot" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/ObjectBeingBuiltControl" unique_id=72825355 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-
-[node name="OBBLabel" type="Label" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/ObjectBeingBuiltControl" unique_id=1707880018]
-layout_mode = 2
-text = "Unit"
-
-[node name="OBBProgressBar" type="ProgressBar" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/ObjectBeingBuiltControl" unique_id=1742125880]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-
-[node name="BuildQueueContainer" type="HBoxContainer" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer" unique_id=1592856342]
-layout_mode = 2
-size_flags_horizontal = 13
-size_flags_vertical = 8
-
-[node name="BuildSlot9" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=444100053 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 1
-
-[node name="BuildSlot10" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=1678855047 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 2
-
-[node name="BuildSlot11" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=1970302246 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 3
-
-[node name="BuildSlot12" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=1666918359 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 4
-
-[node name="BuildSlot13" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=101170249 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 5
-
-[node name="BuildSlot14" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=509290314 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 6
-
-[node name="BuildSlot15" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=239577745 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 7
-
-[node name="BuildSlot16" parent="UI_Layer/InputGUI/Control/UnitHBox/MarginContainer/BuildQueueContainer" unique_id=1319213355 instance=ExtResource("6_l0ewv")]
-layout_mode = 2
-slot_num = 8
-
-[node name="MapContainer" type="MarginContainer" parent="UI_Layer/InputGUI/Control" unique_id=310822548]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.157
-anchor_bottom = 1.0
-offset_right = 0.5109863
-grow_vertical = 2
-theme_override_constants/margin_left = 2
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 2
-theme_override_constants/margin_bottom = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel" type="Panel" parent="UI_Layer/InputGUI/Control/MapContainer" unique_id=1072014750]
-layout_mode = 2
+[node name="InputGUI" parent="UI_Layer" unique_id=1384530646 instance=ExtResource("9_iprv4")]
 
 [node name="GameResourcePanel" type="PanelContainer" parent="UI_Layer" unique_id=2134463555]
 process_mode = 3
@@ -731,16 +311,10 @@ offset_bottom = 0.039978027
 grow_horizontal = 1
 metadata/_edit_use_anchors_ = true
 
-[node name="CameraBase" parent="." unique_id=1309490017 instance=ExtResource("9_htyio")]
-process_mode = 3
-START_POS = Vector3(-30, 35, 0)
-test = true
-
-[node name="Camera3D" parent="CameraBase" index="0" unique_id=1037576770]
-fov = 27.8
+[node name="ResourceBox" parent="UI_Layer" unique_id=343794922 instance=ExtResource("8_7aaem")]
 
 [node name="EntityHolder" parent="." unique_id=1904239509 instance=ExtResource("9_3di6p")]
 
 [node name="PlayerDataManager" parent="." unique_id=844976815 instance=ExtResource("12_3di6p")]
 
-[editable path="CameraBase"]
+[node name="CameraController" parent="." unique_id=1910471666 instance=ExtResource("9_htyio")]

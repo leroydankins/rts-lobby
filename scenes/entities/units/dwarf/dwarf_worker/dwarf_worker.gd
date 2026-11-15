@@ -2,7 +2,7 @@ class_name DwarfWorker
 extends Unit
 #ENTITY CONSTANTS
 #const ENTITY_NAME: String = "Dwarf Worker"
-#const ENTITY_TYPE: GlobalConstants.EntityType = GlobalConstants.EntityType.UNIT;
+#const entity_type: GlobalConstants.EntityType = GlobalConstants.EntityType.UNIT;
 #const ENTITY_NUMBER: EntityConstants.Units = EntityConstants.Units.DWARF_WORKER;
 #const UNIT_TYPE: Array[int] = [GlobalConstants.UnitType.LAND, GlobalConstants.UnitType.BUILDER,]
 #const PREVIEW: Texture2D = preload(GlobalConstants.UNIT_PLACEHOLDER_TEXTURE);
@@ -10,9 +10,8 @@ extends Unit
 #const MOVE_SPEED: float = 4.0;
 #const UNIT_COLLISION_MASK: int = 3;
 
-var action_log : FeedResource = preload(GlobalConstants.ACTION_FEED_PATH)
+var action_log : ActionLog = preload(GlobalConstants.ACTION_LOG_PATH)
 @export var resource_mesh: MeshInstance3D
-
 
 @onready var interact_component: Area3D = get_node("InteractComponent")
 @onready var aggro_component: AggroComponent = get_node("AggroComponent")
@@ -27,7 +26,7 @@ var action_log : FeedResource = preload(GlobalConstants.ACTION_FEED_PATH)
 var player_data_manager: PlayerDataManager;
 var map_grid: MapGrid;
 ## Keep a reference to the last known depot for the unit
-var resource_depot: Node3D
+var resource_depot: Building
 
 
 #LOCAL VARIABLE, DO NOT SYNC ACROSS PLAYERS
@@ -51,7 +50,7 @@ var cmd_dict: Dictionary[int, Dictionary] = {
 
 # Export functions to allow for property syncing
 @export var target_pos: Vector3;
-@export var target: Node3D;
+@export var target: Entity;
 #@export var cmd_queue: Array[Dictionary] = [];
 #@export var cmd_history: Array[Dictionary] = [];
 ## Slot 0 is amount, slot 1 is Resource Type (GlobalConstants.ResourceType)
@@ -60,7 +59,7 @@ var cmd_dict: Dictionary[int, Dictionary] = {
 var build_started: bool = false;
 
 var wait_bool: bool = false;
-var building: Node3D;
+var building: Building;
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -164,14 +163,13 @@ func _process(delta: float) -> void:
 				finish_command();
 				return;
 		# END OF TARGET
-
 		GlobalConstants.Commands.FOLLOW:
 			# Find refernced target in the tree, RPC passes this data as a string nodepath
 			##TODO Drop them if they leave in game sight? cant target something that is not visible?
-			if(!is_instance_valid(target)):
+			if(!target):
 				# drop the command because we no longer have a valid target but we did not finish the command
 				tar = get_tree().root.get_node(command_component.cmd_queue[0]["target_node_path"]);
-				if (tar == null || !is_instance_valid(tar)):
+				if (tar == null):
 					push_error("target did not exist")
 					nav_component.is_navigating = false;
 					finish_command();
@@ -192,8 +190,11 @@ func _process(delta: float) -> void:
 				#navigating = false;
 		#End of follow
 		GlobalConstants.Commands.ATTACK:
-			#Find refernced target in the tree, RPC passes this data as a string nodepath
-			if(!is_instance_valid(target) || !target.is_alive):
+			# Find refernced target in the tree, RPC passes this data as a string nodepath
+			if(!target || !target.health_component.is_alive):
+				finish_command();
+				return;
+			if (!"health_component" in target):
 				finish_command();
 				return;
 			##check if we can visibly see the target when we implement fog of war
@@ -236,13 +237,47 @@ func _process(delta: float) -> void:
 		_:
 			pass;
 
-# This should already be called by the authority?
-@rpc("any_peer","call_local","reliable")
+# This should already be called by the authority so we can play local things like animations here before authority only actions
+@rpc("authority","call_local","reliable")
 func request_command(cmd_data: Dictionary) -> void:
+	#
+	var command: int = cmd_data["command"]
+	var mnemonic: String = cmd_data["mnemonic"]
+	var depot: Building
+	## Array [ Mineral Cost , Gas Cost]
+	var cost_arr: Array;
+	## Determines if the command was accepted, initially false and must return be made true
+	var success: bool;
+	# If we have unit specific commands they get handled here
+	if command == GlobalConstants.Commands.UNIQUE:
+		match mnemonic:
+			"GC007":
+				if cmd_data.has("target_node_path"):
+					if (!has_node(cmd_data["target_node_path"])):
+						action_log.add_message("Unable to set home base as resource depot because could not find target_node_path")
+						return;
+					depot = get_node(cmd_data["target_node_path"]);
+					if depot.building_type.has(GlobalConstants.BuildingType.DEPOT):
+						resource_depot = depot;
+					else:
+						print(depot.building_type);
+						action_log.add_message("Unable to set home base as resource depot")
+				return;
 	if(!is_multiplayer_authority()):
 		return
-	command_component.request_command(cmd_data);
-	#all unit specific commands like special abilities may be in here but for the most part we just queue the command
+	# Had an Array[int] here called resources not sure what it was for and deleted
+	if(cmd_data.has("cost")): # Rework to use team id instead of cost
+		cost_arr= cmd_data["cost"];
+		# Hard reference here to get rid of, we need to somehow access the current resources to be able to gate this activity?
+		success = player_data_manager.spend_resources(color, cost_arr);
+		if (!success):
+			return;
+	# If we do not queue command, clear the command queue and refund
+	if(!cmd_data.has("queue")):
+		print("flushing command queue")
+		command_component.flush_command_queue();
+	command_component.cmd_queue.append(cmd_data);
+	# all unit specific commands like special abilities may be in here but for the most part we just queue the command
 	if(command_component.cmd_queue.size() == 1):
 		start_command();
 	action_log.add_message("Dwarf Worker requested  %s  command!" % cmd_data["name"])
@@ -251,9 +286,12 @@ func start_command() -> void:
 	var cmd: Dictionary = command_component.cmd_queue[0];
 	var t_pos: Vector3;
 	var tar: Node3D
+	var p_building: Building;
+	var p_unit: Unit
 	wait_bool = false;
 	aggro_component.can_aggro = false;
 	action_log.add_message("Dwarf Worker started  %s  command!" % cmd["name"])
+	target = null; # Set target to null and only update target in each command
 	match cmd["command"]:
 		GlobalConstants.Commands.MOVE:
 			#assign location to local var so that we dont have to keep going through dictionary every frame
@@ -263,6 +301,7 @@ func start_command() -> void:
 			if(nav_component.is_navigating == false):
 				nav_component.is_navigating = true;
 			target_pos = t_pos;
+			return;
 		GlobalConstants.Commands.HOLD:
 			nav_component.is_navigating = false;
 			#need a hold bool?
@@ -280,23 +319,25 @@ func start_command() -> void:
 			nav_component.set_target_position(target.global_position);
 			nav_component.is_navigating = true;
 			# Reassign command type based on entity
-			match target.ENTITY_TYPE:
+			match target.entity_type:
 				GlobalConstants.EntityType.UNIT:
+					p_unit = target; # Casts the target as a Unit
 					#Is this unit an enemy? Attack, else, follow
-					if (target.team != team):
+					if (p_unit.team != team):
 						cmd["command"] = GlobalConstants.Commands.ATTACK;
 					else:
 						cmd["command"] = GlobalConstants.Commands.FOLLOW;
 				GlobalConstants.EntityType.BUILDING:
-					if (target.team != team):
+					p_building = target; # Casts the target as a Building
+					if (p_building.team != team):
 						cmd["command"] = GlobalConstants.Commands.ATTACK;
 					else:
-						if(!target.is_constructed):
-							building = target;
+						if(!p_building.is_constructed):
+							building = p_building;
 							build_started = true;
 							cmd["command"] = GlobalConstants.Commands.BUILD;
-						elif(target.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT) && held_resource[0] > 0):
-							resource_depot = target;
+						elif(p_building.building_type.has(GlobalConstants.BuildingType.DEPOT) && held_resource[0] > 0):
+							resource_depot = p_building;
 							cmd["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
 							set_collision_mask_value(UNIT_COLLISION_MASK,false)
 							set_collision_layer_value(UNIT_COLLISION_MASK,false)
@@ -309,11 +350,14 @@ func start_command() -> void:
 		GlobalConstants.Commands.ATTACK:
 			#currently there is no way to send an attack command directly to this point, but will probably implement an attack command via hotkey - erh 2/28/26
 			tar = get_tree().root.get_node(cmd["target_node_path"]);
-			if (!is_instance_valid(tar)):
+			if (!tar):
 				push_error("target did not exist")
 				finish_command();
 				return;
 			else:
+				if (!"health_component" in tar):
+					finish_command();
+					return;
 				target = tar;
 			nav_component.set_target_position(target.global_position);
 			nav_component.is_navigating = true;
@@ -356,9 +400,10 @@ func start_command() -> void:
 			target_pos = t_pos;
 			aggro_component.can_aggro = true;
 	if(is_instance_valid(target)):
-		for i: int in interactable_array.size(): #check if the target is already in range
+		for i: int in interactable_array.size(): # check if the target is already in range
 			if(target == interactable_array[i]):
-				on_nav_finished();
+				print("is this getting called when we start the command?")
+				update_state();
 
 ## Resets all state data and clears out the current command in the command queue
 ## called only by multipalyer instance
@@ -387,6 +432,7 @@ func finish_command() -> void:
 			aggro_component.can_aggro = true;
 	else:
 		# start command sets wait_bool to false at the end
+		action_log.add_message("The worker is initiating start_command")
 		start_command();
 
 ## Called when we reach a state in action where we proceed to a future step in a command or complete command
@@ -405,11 +451,13 @@ func update_state() ->void:
 		return;
 	match current_command["command"]:
 		GlobalConstants.Commands.MOVE:
+			# So if we do not clear the target, this might be immediately causing a problem when we request the command, like going to update command in times that its NOT destination reached
+			# This assumes that we are ONLY calling update_state from a navigation complete signal and that we reached our destination
 			nav_component.is_navigating = false;
 			finish_command();
 		GlobalConstants.Commands.FOLLOW:
-			if(target.ENTITY_TYPE == GlobalConstants.EntityType.BUILDING):
-				if(target.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT)):
+			if(target.entity_type == GlobalConstants.EntityType.BUILDING):
+				if(target.building_type.has(GlobalConstants.BuildingType.DEPOT)):
 					resource_depot = target;
 				finish_command();
 			nav_component.is_navigating = false;
@@ -417,7 +465,6 @@ func update_state() ->void:
 				# I dont actually get this anymore
 				if(build_started == true):
 					nav_component.is_navigating = false;
-
 					return;
 				# Map Grid Version
 				# Validate these are still available locations
@@ -471,19 +518,19 @@ func update_state() ->void:
 			nav_component.is_navigating = false;
 			#Final game will use event system and signals to handle this instead of direct coupling I guess? FUTURE ETHAN PROBLEM LOL
 			# Allow resource depots to handle messaging system for resource gain?
-			get_tree().call_group("player_data_manager","refund_resources",color,held_resource)
+			get_tree().call_group("player_data_manager","gain_resources",color,held_resource)
 			#player_data_manager.gain_resources(color, held_resource);
 			# Reset the resource to base
 			held_resource[0] = 0;
 			current_command["command"] = GlobalConstants.Commands.GET_RESOURCE;
-			if(target.ENTITY_TYPE == GlobalConstants.EntityType.RESOURCE):
+			if(target.entity_type == GlobalConstants.EntityType.RESOURCE):
 				nav_component.set_target_position(target.global_position);
 				wait_bool = false;
 				nav_component.is_navigating = true;
 			else:
 				finish_command();
 		GlobalConstants.Commands.ATTACK:
-			nav_component.is_navigating = false;
+			pass;
 		_:
 			nav_component.is_navigating = false;
 			finish_command();
@@ -507,36 +554,36 @@ func spawn_building_rpc(spawn_dict: Dictionary) -> void:
 ## Called via animation track to gain resources and hold them as the playeranimation track calls
 func extract_resource() -> void:
 	var cmd: Dictionary = command_component.cmd_queue[0];
-	var tar: Node3D = get_tree().root.get_node(cmd["target_node_path"]);
 	## Resource array[int] that follows the form of [Resource Amount, Resource Type]
 	var arr: Array
 	if cmd["command"] != GlobalConstants.Commands.GET_RESOURCE:
-		finish_command();
+		anim.play("RESET");
 		return;
-	if (tar == null || !is_instance_valid(tar)):
+	if (target == null || !is_instance_valid(target)):
 		push_error("target did not exist")
 		finish_command();
 		return;
-	if(!tar.has_method("extract_resource")):
+	if(!target.has_method("extract_resource")):
 		finish_command();
 		return;
-	if (tar.resource_amount <= 0):
+	if (target.resource_amount <= 0):
 		##TODO
 		#switch to nearby resource or finish command
 		finish_command();
 		return;
 	#get the resource here for now, target resources are syncronized with the multiplayer sync
-	arr = tar.extract_resource()
+	arr = target.extract_resource()
 	#held resource = [resource_amount, resource_type]
 	assert(arr.size() == 2)
 	held_resource = arr;
 	wait_bool = false;
-	tar.in_use = false;
+	target.in_use = false;
 	if(is_instance_valid(resource_depot)):
 		nav_component.set_target_position(resource_depot.global_position);
 		nav_component.is_navigating = true;
 		cmd["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
 	else:
+		action_log.add_message("We are not setting nav to true because the command got overwritten")
 		finish_command();
 
 # combat
@@ -555,42 +602,45 @@ func attack_target() ->void:
 		return;
 
 	dmg = base_attack + attack_modifier;
-	target.take_damage(dmg, team);
+	target.take_damage.rpc(dmg, team);
+
+
 
 # called by enemy unit or attack area?
-func take_damage(damage_int: int, attacking_team: int) -> bool:
-	if(!is_multiplayer_authority()):
-		return false;
+# Only portion of this is called by the authority?
+@rpc("authority", "call_local", "reliable")
+func take_damage(damage_int: int, attacking_team: int) -> void:
 	if(attacking_team == team):
 		# Do we care if the attack came from an enemy or teammate?
-		return false
+		return;
 	#later we will play death animations!!
 	var is_died: bool = health_component.take_damage(damage_int);
 	if(is_died):
-		#refund command queue
-		command_component.flush_command_queue();
-		# We should call the die method here
-		var entity_path: String = get_path();
-		get_tree().call_group("entity_holder","remove_entity", entity_path)
-		# play death animation
-		anim.stop();
+		# Call death animation play across network?
+		anim.play("RESET");
 		# Set up dying state
-		return true;
-	return false;
+		if(is_multiplayer_authority()):
+			#refund command queue
+			command_component.flush_command_queue();
+			# We should call the die method here
+			var entity_path: String = get_path();
+			# Should this be done via RPC?
+			get_tree().call_group("entity_holder","request_remove_entity", entity_path) # Called by authority
 
-func heal(heal_int: int, healing_node: Node3D) -> void:
+@rpc("authority", "call_local", "reliable")
+func heal(heal_int: int, healing_node: Entity) -> void:
 	if(!is_multiplayer_authority() || healing_node.team != team):
 		return;
 	health_component.heal(heal_int);
 
 ## Called when nav_component emits signal that we have reached the location desired
 func on_nav_finished() ->void:
-
 	update_state();
 
 func on_interact_component_entered(body: Node3D) ->void:
 	var current_command: Dictionary
 	var command_int: int
+	var p_building: Building;
 	if(!is_multiplayer_authority()):
 		return
 	#should always be something interactable because its my god damn setting!
@@ -599,30 +649,28 @@ func on_interact_component_entered(body: Node3D) ->void:
 		return;
 	current_command= command_component.get_current_command()
 	command_int = current_command["command"];
-	#special case that we are not navigating to target but returning resource to resource depot
-	if(command_int == GlobalConstants.Commands.RETURN_RESOURCE):
-		if(body == resource_depot):
-			on_nav_finished();
-			return;
-	if(command_int == GlobalConstants.Commands.GET_RESOURCE):
-		if(body.ENTITY_TYPE == GlobalConstants.EntityType.RESOURCE):
-			on_nav_finished();
-			return;
-	if(!target):
-		return;
-	if (body != target):
-		return;
-	on_nav_finished();
+	# Special case scenario when we dont want generic update_state command to just get called right away
 	match command_int:
+		# Continuing the call to update_state will assume that we reached out path currently, so stopping here when its an interaction
+		GlobalConstants.Commands.MOVE:
+			return;
 		GlobalConstants.Commands.ATTACK:
 			anim.play("attack_target");
-		GlobalConstants.Commands.FOLLOW:
-			if(target.ENTITY_TYPE == GlobalConstants.EntityType.BUILDING):
-				if(target.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT)):
-					resource_depot = target;
-				finish_command();
 			nav_component.is_navigating = false;
-			# Hold on
+		GlobalConstants.Commands.FOLLOW:
+			if(target.entity_type == GlobalConstants.EntityType.BUILDING):
+				p_building = target;
+				if(p_building.building_type.has(GlobalConstants.BuildingType.DEPOT)):
+					resource_depot = p_building;
+			nav_component.is_navigating = false;
+		GlobalConstants.Commands.GET_RESOURCE:
+			if (body != target):
+				return;
+		GlobalConstants.Commands.RETURN_RESOURCE:
+			if (body != resource_depot):
+				return;
+	# Moved update_state to the end because calling it before matching the command flushed data before we were ready
+	update_state();
 
 
 func on_interact_component_exited(body: Node3D) ->void:
@@ -658,12 +706,9 @@ func on_aggrod(enemy: Node3D) -> void:
 	command_component.flush_command_queue();
 	#finish whatever you were doing, put that command into history dictionary
 	finish_command();
-
 	cmd = GlobalConstants.ATTACK_TARGET_DICTIONARY.duplicate();
 	cmd["target_node_path"] = enemy.get_path();
 	command_component.add_command(cmd);
-	#will start the command via a signal from command component
-	# nah fuck that
 	start_command();
 
 

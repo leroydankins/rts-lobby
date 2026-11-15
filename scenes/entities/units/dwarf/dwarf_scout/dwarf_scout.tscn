@@ -120,6 +120,7 @@ collision_mask = 13
 script = ExtResource("1_ne42d")
 ENTITY_NUMBER = 2
 UNIT_TYPE = Array[int]([0])
+supply_cost = 1
 base_attack = 3
 base_speed = 4.5
 base_health = 20

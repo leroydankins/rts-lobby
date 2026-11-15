@@ -1,0 +1,360 @@
+[gd_scene format=3 uid="uid://b0dl72akbgt3t"]
+
+[ext_resource type="Script" uid="uid://8bicp453oas5" path="res://scenes/game_ui/input_gui/input_gui.gd" id="1_1g0dx"]
+[ext_resource type="StyleBox" uid="uid://booncqehvac65" path="res://resources/theme/placeholder_panel/placeholder_2.tres" id="2_3yvay"]
+[ext_resource type="PackedScene" uid="uid://dorecgrnqs4b3" path="res://scenes/game_ui/build_slot/build_slot.tscn" id="3_rprs6"]
+[ext_resource type="PackedScene" uid="uid://bhy8t26r6nqx1" path="res://scenes/game_ui/stat_slot/stat_slot.tscn" id="4_owewc"]
+[ext_resource type="PackedScene" uid="uid://bs3rku8hs8tbe" path="res://scenes/game_ui/command_gui/command_gui.tscn" id="5_4siwq"]
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_0rkmp"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_6n0iw"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_aoxnv"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_q6uga"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_55a1q"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_q6pmg"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_300to"]
+size = Vector2(48, 48)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_tslkp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tslkp"]
+bg_color = Color(0.12630251, 0.13017341, 0.16548207, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_u1ubs"]
+bg_color = Color(0.3850275, 0.5818365, 0.86412466, 1)
+
+[node name="InputGUI" type="Control" unique_id=1384530646]
+layout_mode = 3
+anchor_top = 0.77900004
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 0.1251831
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("1_1g0dx")
+
+[node name="Control" type="Control" parent="." unique_id=347456555]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="MapContainer" type="MarginContainer" parent="Control" unique_id=19303337]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.01
+anchor_top = -0.0044491673
+anchor_right = 0.16
+anchor_bottom = 0.9955508
+grow_vertical = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Panel" type="Panel" parent="Control/MapContainer" unique_id=108240840]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("2_3yvay")
+
+[node name="EntityContainer" type="PanelContainer" parent="Control" unique_id=70664597]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.3490919
+anchor_top = 0.24957822
+anchor_right = 0.6509082
+anchor_bottom = 1.0004218
+offset_top = 0.11729431
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("2_3yvay")
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/EntityContainer" unique_id=1109017612]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 12
+metadata/_edit_use_anchors_ = true
+
+[node name="SelectedArmyContainer" type="HFlowContainer" parent="Control/EntityContainer/MarginContainer" unique_id=259763853]
+visible = false
+layout_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=1858402498]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_0rkmp")
+stretch_mode = 2
+
+[node name="TextureRect2" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=1612006757]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_6n0iw")
+stretch_mode = 2
+
+[node name="TextureRect3" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=1978694680]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_aoxnv")
+stretch_mode = 2
+
+[node name="TextureRect4" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=2068669745]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_q6uga")
+stretch_mode = 2
+
+[node name="TextureRect5" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=1792376936]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_55a1q")
+stretch_mode = 2
+
+[node name="TextureRect6" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=1357330569]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_q6pmg")
+stretch_mode = 2
+
+[node name="TextureRect7" type="TextureRect" parent="Control/EntityContainer/MarginContainer/SelectedArmyContainer" unique_id=223399408]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = SubResource("PlaceholderTexture2D_300to")
+stretch_mode = 2
+
+[node name="EntityInfoBox" type="HBoxContainer" parent="Control/EntityContainer/MarginContainer" unique_id=1037218281]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 24
+
+[node name="ImageAndHealth" type="VBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox" unique_id=1602054780]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="ImageControl" type="Control" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/ImageAndHealth" unique_id=796626475]
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Panel" type="Panel" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/ImageAndHealth/ImageControl" unique_id=603268579]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EntityImage" type="TextureRect" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/ImageAndHealth/ImageControl" unique_id=1654939070]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("PlaceholderTexture2D_tslkp")
+expand_mode = 5
+
+[node name="EntityHealthLabel" type="Label" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/ImageAndHealth" unique_id=104691960]
+layout_mode = 2
+size_flags_vertical = 6
+theme_override_font_sizes/font_size = 16
+text = "XXXX / XXXX"
+horizontal_alignment = 1
+
+[node name="EntityHealthBar" type="ProgressBar" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/ImageAndHealth" unique_id=901813070]
+visible = false
+layout_mode = 2
+show_percentage = false
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox" unique_id=1085575270]
+custom_minimum_size = Vector2(212, 96)
+layout_mode = 2
+
+[node name="EntityLabel" type="Label" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer" unique_id=2034313268]
+custom_minimum_size = Vector2(128, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Entity Name"
+minimum_font_size = 24
+maximum_font_size = 64
+
+[node name="BuildBox" type="VBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer" unique_id=680444674]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox" unique_id=102959741]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BuildSlot0" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/HBoxContainer" unique_id=72825355 instance=ExtResource("3_rprs6")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/HBoxContainer" unique_id=1791760668]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BuildLabel" type="Label" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/HBoxContainer/VBoxContainer" unique_id=1349347156]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Training"
+resize_font_to_fit = true
+minimum_font_size = 12
+maximum_font_size = 18
+
+[node name="BuildProgressBar" type="ProgressBar" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/HBoxContainer/VBoxContainer" unique_id=385311942]
+custom_minimum_size = Vector2(128, 24)
+custom_maximum_size = Vector2(164, -1)
+layout_mode = 2
+size_flags_horizontal = 2
+size_flags_vertical = 4
+theme_override_styles/background = SubResource("StyleBoxFlat_tslkp")
+theme_override_styles/fill = SubResource("StyleBoxFlat_u1ubs")
+show_percentage = false
+
+[node name="BuildQueueContainer" type="HBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox" unique_id=2022746476]
+layout_mode = 2
+size_flags_horizontal = 13
+size_flags_vertical = 8
+
+[node name="BuildSlot1" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/BuildQueueContainer" unique_id=583723997 instance=ExtResource("3_rprs6")]
+layout_mode = 2
+slot_num = 1
+
+[node name="BuildSlot2" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/BuildQueueContainer" unique_id=653197770 instance=ExtResource("3_rprs6")]
+layout_mode = 2
+slot_num = 2
+
+[node name="BuildSlot3" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/BuildQueueContainer" unique_id=394705007 instance=ExtResource("3_rprs6")]
+layout_mode = 2
+slot_num = 3
+
+[node name="BuildSlot4" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/BuildBox/BuildQueueContainer" unique_id=288587745 instance=ExtResource("3_rprs6")]
+layout_mode = 2
+slot_num = 4
+
+[node name="StatsBox" type="VBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer" unique_id=841117843]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 19
+
+[node name="StatsLabel" type="Label" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/StatsBox" unique_id=866669906]
+layout_mode = 2
+size_flags_vertical = 6
+text = "Placeholder Rank"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/StatsBox" unique_id=1774351792]
+layout_mode = 2
+size_flags_vertical = 10
+alignment = 1
+
+[node name="StatSlot" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/StatsBox/HBoxContainer" unique_id=1307894710 instance=ExtResource("4_owewc")]
+layout_mode = 2
+
+[node name="StatSlot2" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/StatsBox/HBoxContainer" unique_id=1055374983 instance=ExtResource("4_owewc")]
+layout_mode = 2
+
+[node name="StatSlot3" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/StatsBox/HBoxContainer" unique_id=1376350079 instance=ExtResource("4_owewc")]
+layout_mode = 2
+
+[node name="StatSlot4" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/StatsBox/HBoxContainer" unique_id=2140410151 instance=ExtResource("4_owewc")]
+layout_mode = 2
+
+[node name="ConstructionBox" type="VBoxContainer" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer" unique_id=377839331]
+layout_mode = 2
+size_flags_vertical = 19
+
+[node name="ConstructionBar" type="ProgressBar" parent="Control/EntityContainer/MarginContainer/EntityInfoBox/VBoxContainer/ConstructionBox" unique_id=1403403158]
+custom_minimum_size = Vector2(128, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 22
+theme_override_styles/background = SubResource("StyleBoxFlat_tslkp")
+theme_override_styles/fill = SubResource("StyleBoxFlat_u1ubs")
+show_percentage = false
+
+[node name="CommandPanelContainer" type="PanelContainer" parent="Control" unique_id=156830720]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.84955245
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = ExtResource("2_3yvay")
+metadata/_edit_use_anchors_ = true
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/CommandPanelContainer" unique_id=1611092394]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="CommandContainer" type="GridContainer" parent="Control/CommandPanelContainer/MarginContainer" unique_id=1824070715]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+columns = 4
+
+[node name="CommandGUI" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=341317300 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI2" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=1134699532 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI3" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=1247106049 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI4" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=5512007 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI5" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=1185009713 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI6" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=876365375 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI7" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=636995185 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI8" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=129629745 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI9" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=440441375 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI10" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=1285487060 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI11" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=524789885 instance=ExtResource("5_4siwq")]
+layout_mode = 2
+
+[node name="CommandGUI12" parent="Control/CommandPanelContainer/MarginContainer/CommandContainer" unique_id=667007620 instance=ExtResource("5_4siwq")]
+layout_mode = 2

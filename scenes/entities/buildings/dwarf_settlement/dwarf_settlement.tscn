@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bif7vwlmrd4j0"]
 
-[ext_resource type="Script" uid="uid://ciowi2ihl7xpm" path="res://scenes/entities/buildings/dwarf_settlement/data/dwarf_settlement.gd" id="1_efaj4"]
+[ext_resource type="Script" uid="uid://ciowi2ihl7xpm" path="res://scenes/entities/buildings/dwarf_settlement/dwarf_settlement.gd" id="1_efaj4"]
 [ext_resource type="Texture2D" uid="uid://drsrhq5glvf4f" path="res://assets/placeholder/building_placeholder.png" id="2_bjfbw"]
 [ext_resource type="PackedScene" uid="uid://bp1byohtd1if2" path="res://components/unit_trainer_component/unit_trainer_component.tscn" id="4_bpprt"]
 [ext_resource type="PackedScene" uid="uid://b25o6ctlk0w71" path="res://components/health_component/health_component.tscn" id="4_wgkab"]
@@ -108,17 +108,28 @@ properties/8/path = NodePath(".:is_constructed")
 properties/8/spawn = true
 properties/8/replication_mode = 2
 
-[node name="DwarfSettlement" type="Area3D" unique_id=1146713369 node_paths=PackedStringArray("unit_trainer_component", "body_mesh", "anim", "health_component", "entity_mesh", "sync_component") groups=["building", "entity"]]
+[sub_resource type="Animation" id="Animation_1jnb6"]
+resource_name = "RESET"
+step = 0.0333333
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_bjfbw"]
+_data = {
+&"RESET": SubResource("Animation_1jnb6")
+}
+
+[node name="DwarfSettlement" type="Area3D" unique_id=1146713369 node_paths=PackedStringArray("anim", "health_component", "entity_mesh", "sync_component") groups=["building", "entity"]]
 collision_layer = 58
 script = ExtResource("1_efaj4")
-unit_trainer_component = NodePath("UnitTrainerComponent")
-body_mesh = NodePath("EntityMesh")
 anim = NodePath("Anim")
 health_component = NodePath("HealthComponent")
+building_type = Array[int]([1])
+added_supply = 9
+time_to_construct = 20
 ENTITY_NAME = "Dwarf Settlement"
-ENTITY_TYPE = 1
+entity_type = 1
 PREVIEW = ExtResource("2_bjfbw")
-entity_mesh = NodePath("EntityMesh")
+base_health = 350
+entity_mesh = NodePath("MeshNode/BodyMesh")
 sync_component = NodePath("MultiplayerSynchronizer")
 
 [node name="HighlightMesh" parent="." unique_id=1550632870 instance=ExtResource("7_1jnb6")]
@@ -132,10 +143,6 @@ mesh = SubResource("PlaneMesh_f7pru")
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 1.25, 0)
 shape = SubResource("BoxShape3D_vblcw")
 
-[node name="EntityMesh" type="MeshInstance3D" parent="." unique_id=549104639]
-transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 1.25, 0)
-mesh = ExtResource("5_f7pru")
-
 [node name="Marker3D" type="Marker3D" parent="." unique_id=382978170]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1)
 
@@ -146,8 +153,10 @@ script = ExtResource("5_27gdb")
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=729022020]
 avoidance_enabled = true
 height = 2.5
-radius = 1.25
+radius = 2.0
 neighbor_distance = 0.1
+avoidance_mask = 0
+debug_enabled = true
 
 [node name="HealthComponent" parent="." unique_id=339288295 instance=ExtResource("4_wgkab")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
@@ -156,3 +165,11 @@ max_health = 120
 subview_size = Vector2i(300, 16)
 
 [node name="Anim" type="AnimationPlayer" parent="." unique_id=1679148085]
+libraries/ = SubResource("AnimationLibrary_bjfbw")
+
+[node name="MeshNode" type="Node3D" parent="." unique_id=1193169753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="BodyMesh" type="MeshInstance3D" parent="MeshNode" unique_id=549104639]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+mesh = ExtResource("5_f7pru")

@@ -1,5 +1,7 @@
 class_name GlobalFunctions
 extends Node
+## @deprecated: This was initially created to use helper functions for the dictionary system in [Lobby] [br]
+## In game data is stored in [PlayerData]
 
 ## Return array of lobby player data. maybe have this outside of the lobby implementation
 static func get_player_property_array(dict: Dictionary[String,Dictionary], key: String) -> Array[Variant]:

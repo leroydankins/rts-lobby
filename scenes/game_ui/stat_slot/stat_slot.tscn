@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://bhy8t26r6nqx1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8pfs0"]
+bg_color = Color(0.13310036, 0.16274723, 0.2689039, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="StatSlot" type="Control" unique_id=1307894710]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 3
+anchors_preset = 0
+size_flags_horizontal = 4
+
+[node name="Panel" type="Panel" parent="." unique_id=1767907409]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_8pfs0")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=672933906]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://c733kp3dwxcwv"]
+
+[ext_resource type="Script" uid="uid://x3q1kkuac6ly" path="res://scenes/game_ui/resource_box/resource_box.gd" id="1_8gku5"]
+[ext_resource type="StyleBox" uid="uid://booncqehvac65" path="res://resources/theme/placeholder_panel/placeholder_2.tres" id="2_t6ok7"]
+
+[node name="ResourceBox" type="Control" unique_id=343794922]
+layout_mode = 3
+anchor_left = 0.82933336
+anchor_right = 1.0
+anchor_bottom = 0.03807408
+grow_horizontal = 0
+script = ExtResource("1_8gku5")
+metadata/_edit_use_anchors_ = true
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1298419132]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+theme_override_styles/panel = ExtResource("2_t6ok7")
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=1176307695]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="ResourceBox" type="HBoxContainer" parent="PanelContainer/MarginContainer" unique_id=367322268]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MineralsLabel" type="Label" parent="PanelContainer/MarginContainer/ResourceBox" unique_id=1462684968]
+layout_mode = 2
+text = "Minerals: 99999"
+
+[node name="GasLabel" type="Label" parent="PanelContainer/MarginContainer/ResourceBox" unique_id=972353895]
+layout_mode = 2
+text = "Gas: 99999"
+
+[node name="SupplyLabel" type="Label" parent="PanelContainer/MarginContainer/ResourceBox" unique_id=1184707138]
+layout_mode = 2
+text = "Supply:99999"

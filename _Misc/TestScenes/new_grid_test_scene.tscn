@@ -2,9 +2,9 @@
 
 [ext_resource type="Material" uid="uid://cchmqdj86vnbq" path="res://resources/terrain_grid_shader/terrain_grid_shader.tres" id="1_wm71l"]
 [ext_resource type="Script" uid="uid://me7gnw2pybgj" path="res://functional/map_grid/map_grid.gd" id="2_fu16w"]
-[ext_resource type="PackedScene" uid="uid://cnwcd7by7h4xh" path="res://functional/camera/camera_holder.tscn" id="2_pdcco"]
+[ext_resource type="PackedScene" uid="uid://cnwcd7by7h4xh" path="res://scenes/game_scene_nodes/camera_controller/camera_controller.tscn" id="2_pdcco"]
 [ext_resource type="Script" uid="uid://c3gfgaoyyit0k" path="res://_Misc/TestScenes/tiler_getter_2.gd" id="4_vrc7c"]
-[ext_resource type="PackedScene" uid="uid://dtuj2ryvclld2" path="res://functional/entity_holder/entity_holder.tscn" id="5_fu16w"]
+[ext_resource type="PackedScene" uid="uid://dtuj2ryvclld2" path="res://scenes/game_scene_nodes/entity_holder/entity_holder.tscn" id="5_fu16w"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wm71l"]
 next_pass = ExtResource("1_wm71l")

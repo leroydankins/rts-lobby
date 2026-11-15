@@ -126,6 +126,7 @@ collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_mmvja")
 UNIT_TYPE = Array[int]([0])
+supply_cost = 2
 base_attack = 10
 base_speed = 4.0
 base_health = 55

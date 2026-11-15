@@ -1,0 +1,403 @@
+[gd_scene format=3 uid="uid://doahmruk5wkrm"]
+
+[ext_resource type="Script" uid="uid://ny1k5n1wesmp" path="res://scenes/lobby_gui/lobby_gui.gd" id="1_b1rka"]
+
+[node name="LobbyGUI" type="Control" unique_id=781377431]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_b1rka")
+
+[node name="LobbyData" type="Control" parent="." unique_id=1666889184]
+layout_mode = 1
+anchor_left = 0.6137153
+anchor_top = 0.5771605
+anchor_right = 0.9586111
+anchor_bottom = 0.83206177
+offset_right = -0.3199997
+offset_bottom = -0.1760025
+metadata/_edit_use_anchors_ = true
+
+[node name="LobbyBox" type="VBoxContainer" parent="LobbyData" unique_id=362008791]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="LobbyLabel" type="Label" parent="LobbyData/LobbyBox" unique_id=100966409]
+layout_mode = 2
+text = "Lobby:"
+
+[node name="ConnectionStatus" type="Label" parent="LobbyData/LobbyBox" unique_id=1832650067]
+layout_mode = 2
+text = "Status:"
+
+[node name="Peer1Box" type="HBoxContainer" parent="LobbyData/LobbyBox" unique_id=1592859200]
+layout_mode = 2
+
+[node name="Peer1Name" type="Label" parent="LobbyData/LobbyBox/Peer1Box" unique_id=1236972884]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Peer 1:"
+
+[node name="Peer1Ready" type="Label" parent="LobbyData/LobbyBox/Peer1Box" unique_id=1081484562]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+
+[node name="Peer1Team" type="Label" parent="LobbyData/LobbyBox/Peer1Box" unique_id=240438539]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 10
+
+[node name="Peer1Color" type="ColorRect" parent="LobbyData/LobbyBox/Peer1Box" unique_id=1574147625]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+
+[node name="Peer2Box" type="HBoxContainer" parent="LobbyData/LobbyBox" unique_id=107743914]
+layout_mode = 2
+
+[node name="Peer2Name" type="Label" parent="LobbyData/LobbyBox/Peer2Box" unique_id=244154261]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Peer 2:"
+
+[node name="Peer2Ready" type="Label" parent="LobbyData/LobbyBox/Peer2Box" unique_id=1432008319]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+
+[node name="Peer2Team" type="Label" parent="LobbyData/LobbyBox/Peer2Box" unique_id=1846238560]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 10
+
+[node name="Peer2Color" type="ColorRect" parent="LobbyData/LobbyBox/Peer2Box" unique_id=584586961]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+
+[node name="Peer3Box" type="HBoxContainer" parent="LobbyData/LobbyBox" unique_id=1048078267]
+layout_mode = 2
+
+[node name="Peer3Name" type="Label" parent="LobbyData/LobbyBox/Peer3Box" unique_id=1652608581]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Peer 3:"
+
+[node name="Peer3Ready" type="Label" parent="LobbyData/LobbyBox/Peer3Box" unique_id=1725596995]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+
+[node name="Peer3Team" type="Label" parent="LobbyData/LobbyBox/Peer3Box" unique_id=1108991787]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 10
+
+[node name="Peer3Color" type="ColorRect" parent="LobbyData/LobbyBox/Peer3Box" unique_id=1584272635]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+
+[node name="Peer4Box" type="HBoxContainer" parent="LobbyData/LobbyBox" unique_id=1866293668]
+layout_mode = 2
+
+[node name="Peer4Name" type="Label" parent="LobbyData/LobbyBox/Peer4Box" unique_id=2083408204]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+text = "Peer 4:"
+
+[node name="Peer4Ready" type="Label" parent="LobbyData/LobbyBox/Peer4Box" unique_id=170158149]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+
+[node name="Peer4Team" type="Label" parent="LobbyData/LobbyBox/Peer4Box" unique_id=1375055165]
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+size_flags_horizontal = 10
+
+[node name="Peer4Color" type="ColorRect" parent="LobbyData/LobbyBox/Peer4Box" unique_id=1843118509]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+
+[node name="LobbyControls" type="Control" parent="." unique_id=1610545125]
+layout_mode = 1
+anchor_left = 0.61300004
+anchor_top = 0.086
+anchor_right = 0.96000004
+anchor_bottom = 0.5295803
+offset_left = -0.17602539
+offset_top = 0.27199936
+offset_right = 0.079956055
+offset_bottom = -0.16802979
+metadata/_edit_use_anchors_ = true
+
+[node name="Panel" type="Panel" parent="LobbyControls" unique_id=1032132428]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LobbyControls" unique_id=1478766186]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+
+[node name="TeamPickerHbox" type="HBoxContainer" parent="LobbyControls/VBoxContainer" unique_id=1348762445]
+layout_mode = 2
+
+[node name="TeamLabel" type="Label" parent="LobbyControls/VBoxContainer/TeamPickerHbox" unique_id=2032952477]
+layout_mode = 2
+text = "Team:"
+
+[node name="TeamDropdown" type="OptionButton" parent="LobbyControls/VBoxContainer/TeamPickerHbox" unique_id=347113349]
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+disabled = true
+item_count = 4
+popup/item_0/text = "1"
+popup/item_0/id = 0
+popup/item_1/text = "2"
+popup/item_1/id = 1
+popup/item_2/text = "3"
+popup/item_2/id = 2
+popup/item_3/text = "4"
+popup/item_3/id = 3
+
+[node name="ColorPickerHbox" type="HBoxContainer" parent="LobbyControls/VBoxContainer" unique_id=620997529]
+layout_mode = 2
+
+[node name="ColorLabel" type="Label" parent="LobbyControls/VBoxContainer/ColorPickerHbox" unique_id=1405556198]
+layout_mode = 2
+text = "Color:"
+
+[node name="ColorDropdown" type="OptionButton" parent="LobbyControls/VBoxContainer/ColorPickerHbox" unique_id=2024662480]
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+disabled = true
+item_count = 4
+popup/item_0/text = "Blue"
+popup/item_0/id = 0
+popup/item_1/text = "Red"
+popup/item_1/id = 1
+popup/item_2/text = "Green"
+popup/item_2/id = 2
+popup/item_3/text = "Purple"
+popup/item_3/id = 3
+
+[node name="RacePickerHbox" type="HBoxContainer" parent="LobbyControls/VBoxContainer" unique_id=624467545]
+layout_mode = 2
+
+[node name="RaceLabel" type="Label" parent="LobbyControls/VBoxContainer/RacePickerHbox" unique_id=1770285841]
+layout_mode = 2
+text = "Race:"
+
+[node name="RaceDropdown" type="OptionButton" parent="LobbyControls/VBoxContainer/RacePickerHbox" unique_id=506498280]
+custom_minimum_size = Vector2(0, 35)
+layout_mode = 2
+disabled = true
+item_count = 1
+popup/item_0/text = "Dwarves"
+popup/item_0/id = 0
+
+[node name="ReadyBox" type="HBoxContainer" parent="LobbyControls/VBoxContainer" unique_id=1734774464]
+layout_mode = 2
+alignment = 1
+
+[node name="ReadyButton" type="CheckButton" parent="LobbyControls/VBoxContainer/ReadyBox" unique_id=41088561]
+layout_mode = 2
+disabled = true
+text = "Ready"
+
+[node name="StartBox" type="HBoxContainer" parent="LobbyControls/VBoxContainer" unique_id=1879685949]
+layout_mode = 2
+alignment = 1
+
+[node name="StartButton" type="Button" parent="LobbyControls/VBoxContainer/StartBox" unique_id=1051922251]
+layout_mode = 2
+disabled = true
+text = "Start Game"
+
+[node name="DisconnectBox" type="HBoxContainer" parent="LobbyControls/VBoxContainer" unique_id=1377546483]
+layout_mode = 2
+alignment = 1
+
+[node name="DisconnectButton" type="Button" parent="LobbyControls/VBoxContainer/DisconnectBox" unique_id=1999001939]
+layout_mode = 2
+disabled = true
+text = "Disconnect"
+
+[node name="LoginData" type="Control" parent="." unique_id=304051945]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.063
+anchor_right = 0.41400003
+anchor_bottom = 0.316
+offset_left = -0.18400574
+offset_top = 0.17599869
+offset_right = 0.07196045
+offset_bottom = 0.23199463
+metadata/_edit_use_anchors_ = true
+
+[node name="LoginBox" type="VBoxContainer" parent="LoginData" unique_id=49930992]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Container" type="PanelContainer" parent="LoginData/LoginBox" unique_id=655042431]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="LoginData/LoginBox/Container" unique_id=148528588]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "NOTICE:
+Current set-up requires port-forwarding and using an established port and IP address. Will implement a lobby system for finding games"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="LoginData/LoginBox" unique_id=505697025]
+layout_mode = 2
+
+[node name="UserLabel" type="Label" parent="LoginData/LoginBox/HBoxContainer" unique_id=1128150183]
+layout_mode = 2
+text = "Username:"
+
+[node name="UsernameEdit" type="TextEdit" parent="LoginData/LoginBox/HBoxContainer" unique_id=945422115]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Input Username Here"
+tab_input_mode = false
+virtual_keyboard_enabled = false
+
+[node name="HostData" type="Control" parent="." unique_id=767574558]
+layout_mode = 1
+anchor_left = 0.06786806
+anchor_top = 0.29335806
+anchor_right = 0.4148681
+anchor_bottom = 0.57435805
+offset_left = -1.1840057
+offset_top = -0.09602356
+offset_right = 0.07196045
+offset_bottom = -0.184021
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="HostBox" type="VBoxContainer" parent="HostData" unique_id=780141489]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Container" type="PanelContainer" parent="HostData/HostBox" unique_id=736366428]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HostData/HostBox/Container" unique_id=2117738002]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "For Hosting A Game"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HostData/HostBox" unique_id=234906951]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="HostData/HostBox/HBoxContainer" unique_id=2122636902]
+layout_mode = 2
+text = "Lobby Name"
+
+[node name="LobbyEdit" type="TextEdit" parent="HostData/HostBox/HBoxContainer" unique_id=635093522]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Input Lobby Name Here"
+tab_input_mode = false
+virtual_keyboard_enabled = false
+
+[node name="CreateLobbyButton" type="Button" parent="HostData/HostBox" unique_id=1811683986]
+custom_minimum_size = Vector2(128, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Create Lobby
+"
+metadata/_edit_use_anchors_ = true
+
+[node name="JoinData" type="Control" parent="." unique_id=1460728754]
+layout_mode = 1
+anchor_left = 0.067
+anchor_top = 0.5309136
+anchor_right = 0.416
+anchor_bottom = 0.81191367
+offset_left = 0.81599426
+offset_top = -0.03201294
+offset_right = -0.23199463
+offset_bottom = -0.12005615
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="JoinBox" type="VBoxContainer" parent="JoinData" unique_id=226623570]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Container" type="PanelContainer" parent="JoinData/JoinBox" unique_id=787076784]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="JoinData/JoinBox/Container" unique_id=1844831803]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+text = "For Joining A Game"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="JoinData/JoinBox" unique_id=121888605]
+layout_mode = 2
+
+[node name="IPLabel" type="Label" parent="JoinData/JoinBox/HBoxContainer2" unique_id=993416832]
+layout_mode = 2
+text = "IP Address:"
+
+[node name="IPTextBox" type="TextEdit" parent="JoinData/JoinBox/HBoxContainer2" unique_id=1346706267]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1"
+tab_input_mode = false
+
+[node name="JoinLobbyButton" type="Button" parent="JoinData/JoinBox" unique_id=1146716501]
+custom_minimum_size = Vector2(128, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Join Lobby"
+metadata/_edit_use_anchors_ = true
+
+[node name="ReturnToMain" type="Button" parent="." unique_id=1945024702]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0934375
+anchor_top = 0.81233335
+anchor_right = 0.37834376
+anchor_bottom = 0.9441667
+offset_left = -0.5999985
+offset_top = 0.11999512
+offset_right = -0.2800064
+offset_bottom = 0.19995117
+text = "Return To Main Menu"
+metadata/_edit_use_anchors_ = true

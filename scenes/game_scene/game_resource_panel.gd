@@ -1,3 +1,4 @@
+class_name GameResourcePanel
 extends PanelContainer
 
 const MAX_PLAYERS: int = 4;
@@ -23,47 +24,51 @@ var p3_username: String = "";
 var p4_username: String = "";
 
 
-
-var game: GameScene;
-@onready var text_arr : Array[Control] = [p1_label, p2_label, p3_label, p4_label];
+var player_data_manager: PlayerDataManager
+@onready var text_arr : Array[Label] = [p1_label, p2_label, p3_label, p4_label];
 @onready var box_arr : Array[Control] = [p1_box, p2_box, p3_box, p4_box]
 @onready var username_arr : Array[String] = [p1_username,  p2_username, p3_username, p4_username];
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	game = get_tree().get_first_node_in_group("Game");
+	player_data_manager = get_tree().get_first_node_in_group("player_data_manager")
+	set_up.call_deferred();
 	pass # Replace with function body.
 
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released("tab"):
 		if(!visible):
 			show();
-			var i: int = 0;
-			for key: String in game.player_game_dict:
-				print(key);
-				box_arr[i].show();
-				username_arr[i] = game.player_game_dict[key][Game.PLAYER_USERNAME_KEY]
-				i += 1;
 		else:
 			hide();
 
-
-
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if(!visible):
 		return;
-	if (game == null):
-		return;
 	var i: int = 0;
-	for key: String in game.player_game_dict:
+	var player_dict: Dictionary = player_data_manager.player_data_dict;
+	var player_data: PlayerData;
+	for key: int in player_dict:
+		if(i >= player_dict.size()):
+			return;
+		player_data = player_dict[i];
+		# Later I can have this just like, tween to the right number and be more aesthetic
+		text_arr[i].text = "%s: min: %s gas: %s" % [username_arr[i], player_data.mineral, player_data.gas]
+		i += 1;
+
+func set_up()->void:
+	var i: int = 0;
+	var player_dict: Dictionary = player_data_manager.player_data_dict;
+	var player_data: PlayerData;
+	for key: int in player_dict:
+		player_data = player_dict[i];
 		if(i >= MAX_PLAYERS):
 			return;
-		if(text_arr[i].is_visible_in_tree()):
-			var min: int = game.player_game_dict[key][Game.PLAYER_RESOURCE_KEY];
-			var gas: int = game.player_game_dict[key][Game.PLAYER_GAS_KEY];
-			text_arr[i].text = "%s: min: %s gas: %s" % [username_arr[i], str(min), str(gas)]
-			i += 1;
+		username_arr[i] = player_data.username;
+		box_arr[i].show();
+		text_arr[i].text = "%s: min: %s gas: %s" % [username_arr[i], player_data.mineral, player_data.gas]
+		i += 1;
 	while (i < MAX_PLAYERS):
 		box_arr[i].hide();
-		i+= 1;
+		i += 1;

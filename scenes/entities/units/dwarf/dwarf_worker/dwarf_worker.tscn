@@ -91,6 +91,10 @@ albedo_color = Color(0, 0.48721582, 0.90107334, 1)
 material = SubResource("StandardMaterial3D_g1rkk")
 size = Vector3(0.25, 0.25, 0.25)
 
+[sub_resource type="Animation" id="Animation_q1f5c"]
+resource_name = "RESET"
+step = 0.0333333
+
 [sub_resource type="Animation" id="Animation_e1u8e"]
 resource_name = "attack_target"
 length = 2.0
@@ -131,6 +135,7 @@ tracks/0/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_f2n24"]
 _data = {
+&"RESET": SubResource("Animation_q1f5c"),
 &"attack_target": SubResource("Animation_e1u8e"),
 &"extract_resource": SubResource("Animation_gaj3j")
 }
@@ -165,11 +170,12 @@ collision_mask = 13
 script = ExtResource("1_0sj1g")
 resource_mesh = NodePath("UnitMesh/ResourceMesh")
 UNIT_TYPE = Array[int]([0, 4, 5])
+supply_cost = 1
+ENTITY_NAME = "Dwarf Worker"
+PREVIEW = ExtResource("2_51nwk")
 base_attack = 6
 base_speed = 3.5
 base_health = 30
-ENTITY_NAME = "Dwarf Worker"
-PREVIEW = ExtResource("2_51nwk")
 entity_mesh = NodePath("UnitMesh")
 sync_component = NodePath("MultiplayerSynchronizer")
 metadata/_custom_type_script = "uid://baw40dd4not5w"
@@ -195,6 +201,11 @@ auto_aggro = false
 [node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=504743911]
 path_desired_distance = 0.25
 target_desired_distance = 0.25
+avoidance_enabled = true
+radius = 0.25
+neighbor_distance = 3.0
+time_horizon_agents = 0.25
+avoidance_priority = 0.5
 debug_enabled = true
 script = ExtResource("6_s5j4y")
 metadata/_custom_type_script = "uid://doytopsoqqvoe"

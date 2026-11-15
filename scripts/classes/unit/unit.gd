@@ -9,37 +9,8 @@ const UNIT_COLLISION_MASK: int = 3;
 
 @export_group("Unit Configuration")
 @export var UNIT_TYPE: Array[GlobalConstants.UnitType];
-@export_subgroup("Base Stats")
-@export var base_armor: int;
-@export var base_attack: int;
-@export var base_speed: float;
-@export var base_health: int;
-## @experimental: Does not do anything yet [br]
-var attack_modifier: int;
-## @experimental: Does not do anything yet [br]
-var armor_modifier: int;
-var health_modifier: int;
-var speed_modifier: float;
-var temp_health: int;
-## @experimental: Does not do anything yet [br]
-## Think D&D, damage below threshold doesnt do damage
-var armor_class: int;
-## Base Armor + Armor Modifier
-var armor: int:
-	get:
-		return base_armor + armor_modifier
-## Base Attack + Attack Modifier
-var attack: int:
-	get:
-		return base_attack + attack_modifier;
-## Initially max_health on_ready but will be updated live in game
-@onready var health: int = max_health;
-var max_health: int:
-	get:
-		return base_health + health_modifier;
-var speed: float:
-	get:
-		return base_speed + speed_modifier
+@export var supply_cost: int;
+
 
 
 
@@ -66,20 +37,25 @@ func get_attack_modifier() -> int:
 	## If not in valid game we will return with basically no added modifier
 	return 0;
 
-func take_damage(damage_int: int, attacking_team: int) -> bool:
-	var died: bool = false;
-	#placeholder for when armor is in the game
-	var dmg_reduction: int = 0;
-	var dmg_taken: int = damage_int - dmg_reduction;
-	health -= dmg_taken;
-	# call down to health component?
-	#health_bar.value = health;
-	if (health <= 0):
-		health = 0;
-		#is_alive = false;
-		died = true;
-		#die()
-	return died;
+func take_damage(damage_int: int, attacking_team: int) -> void:
+	if(attacking_team == team):
+		# Do we care if the attack came from an enemy or teammate?
+		return;
+	#later we will play death animations!!
+	var is_died: bool = health_component.take_damage(damage_int);
+	if(is_died):
+		# Call death animation play across network?
+		#anim.play("RESET");
+		# Set up dying state
+		if(!is_multiplayer_authority()):
+			#refund command queue
+			#command_component.flush_command_queue();
+			# We should call the die method here
+			var entity_path: String = get_path();
+			# Should this be done via RPC?
+			get_tree().call_group("entity_holder","request_remove_entity", entity_path) # Called by authority
+		return;
+	return;
 
 func heal(heal_int: int, healing_node: Entity) -> void:
 	if(health >= max_health):

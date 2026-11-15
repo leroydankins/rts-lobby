@@ -3,13 +3,23 @@ class_name GlobalConstants
 ## The utilization of a global constants page allows a reduction in data transfer size by sending integer values which are keys to GlobalConstant dictionaries[br][br]
 ## Each command is currently in GlobalConstants with the assorted data structure required to function with [CommandController] and Entity Command Handling
 
+### GAME DATA
+#-------------------------
+## Build limit accessed by [InputGUI] to construct the amount of [BuildSlot] UI objects used and by [UnitTrainerComponent] to limit amount trained at one time
+const BUILD_LIMIT : int = 5
+
+
+
+
+#-------------------------
+### END GAME DATA
 
 
 # Brother we should not have 1 2 3 4 be the team numbers but whatever
 const TEAMS: Dictionary[int, String] = {0 : "1", 1: "2", 2: "3", 3: "4", 99: "neutral"}
 const COLORS: Dictionary[int, Color] = {0 : Color.NAVY_BLUE, 1: Color.DARK_RED, 2: Color.DARK_GREEN, 3: Color.REBECCA_PURPLE}
 const RACES: Dictionary[int, String] = {0 : "Dwarf", 1: "Orc"}
-# LOBBY DICTIONARY KEYS
+### LOBBY DICTIONARY KEYS
 const USERNAME_KEY: String = "username"; ## [member Lobby.lobby_player_dictionary] Username [string] Access Key
 const READY_KEY: String = "ready"; ## [member Lobby.lobby_player_dictionary] Ready [bool] Access Key
 const TEAM_KEY: String = "team"; ## [member Lobby.lobby_player_dictionary] Team [int] Access Key
@@ -19,9 +29,8 @@ const IS_CPU_KEY: String = "is_cpu"; ## [member Lobby.lobby_player_dictionary] I
 const SLOT_KEY: String = "slot"; ## [member Lobby.lobby_player_dictionary] Slot [bool] Access Key
 
 const KEY_ARRAY: Array[String] = [USERNAME_KEY,READY_KEY,TEAM_KEY,COLOR_KEY,RACE_KEY,IS_CPU_KEY,SLOT_KEY];
+
 # GAME PATHS
-const GAME: PackedScene = preload("uid://1vvyuea6fq3v") #game_scene/game.tscn
-const _DEPRECATED_GAME_PATH: String = "uid://1vvyuea6fq3v"; #game_scene/game.tscn
 const GAME_PATH: String = "uid://dcrsb32jubfy7"; #3D GAME SCENE PLACEHOLDER
 
 # ENTITY SCENE FILEPATHS
@@ -45,42 +54,45 @@ const MOVE_TO_PLACEHOLDER_TEXTURE: String = "uid://cvuy57vyaik8l"
 const UPGRADE_PLACEHOLDER_TEXTURE: String = "uid://cokfc1ue0hkgq"
 const CANCEL_PLACEHOLDER_TEXTURE: String = "uid://cvmj363eynq28"
 
-const ACTION_FEED_PATH: String = "uid://wgm62a18h2ce"
+const ACTION_LOG_PATH: String = "uid://wgm62a18h2ce"
 
 ###ENUMS
-#ENTIY_TYPE
-enum EntityType {
+## ENTIY_TYPE
+enum EntityType{
 	UNIT,
 	BUILDING,
 	RESOURCE
 }
-#Unit Type Enum
-enum UnitType{
-LAND,
-AIR,
-SEA,
-COMBAT,
-BUILDER,
-COLLECTOR,
+enum EntityAttribute{
+	BIOLOGICAL,
+	CONSTRUCT,
+	DEPOT,
 }
-#BUILDING TYPE ENUM
-enum BuildingType
-{
+## Unit Type Enum currently unused
+enum UnitType{
+	LAND,
+	AIR,
+	SEA,
+	COMBAT,
+	BUILDER,
+	COLLECTOR,
+}
+## BUILDING TYPE ENUM currently unused
+enum BuildingType{
 	TOWNHALL,
 	DEPOT,
-	LANDPORT,
-	AIRPORT,
-	SEAPORT,
 	MONUMENT,
 	RESEARCH,
+	TRAINING,
 }
-#RESOURCE TYPE
+## RESOURCE TYPE
 enum ResourceType{
 	MINERAL,
 	GAS
 }
-## Enum determining the state a Building can be in
-## Currently unused due to usage of bools in initial test buildings
+##
+## @deprecated: Currently unused due to usage of bools in initial test buildings [br]
+## Enum determining the state a Building can be in [br]
 ## [code] IDLE[/code] : Unused In Game
 enum BuildingState{
 	IDLE,
@@ -105,6 +117,7 @@ enum Commands
 	ATTACK_MOVE,
 	RETURN_RESOURCE,
 	GO_TO,
+	UNIQUE
 }
 ## @deprecated
 enum Dwarf_Research
@@ -144,9 +157,7 @@ enum Upgrades
 ## [code] mnemonic [/code]
 ## In-Game Entities that can accept and act on commands contain a Command List currently called cmd_dict
 ## The InGame UI and Command
-const COMMAND_DICTIONARY : Dictionary[String, Dictionary] = {
-
-}
+const COMMAND_DICTIONARY : Dictionary[String, Dictionary] = {}
 const TARGET_UNIT_DICTIONARY : Dictionary[String, Variant] = {
 	#Required command data
 	"mnemonic" : "GC001",
@@ -211,7 +222,7 @@ const CANCEL_BUILD_DICTIONARY: Dictionary [String, Variant] = {
 	"description" : "Cancels building specific unit", #only called from clicking on queue icon in UI
 	"sprite_path" : CANCEL_PLACEHOLDER_TEXTURE, #cancel_placeholder.png
 }
-#I dont think we ever use this directly, but attack move can be converted to this if it targets a unit
+## I dont think we ever use this directly, but attack move can be converted to this if it targets a unit
 const ATTACK_TARGET_DICTIONARY: Dictionary [String, Variant] = {
 	#Required command data
 	"mnemonic" : "GC005",
@@ -253,7 +264,7 @@ const TRAIN_DWARF_WORKER_DICTIONARY: Dictionary[String, Variant] = {
 	"can_queue" : false,
 
 	# command specific data
-
+	"supply" : 1,
 	"cost" : [50,0], # Cost [minerals, gas]
 	"file_path" : DWARF_WORKER_FILEPATH,
 	"build_time" : 5,
@@ -272,6 +283,7 @@ const TRAIN_DWARF_BRAWLER_DICTIONARY: Dictionary[String, Variant] = {
 	"can_queue" : false,
 
 	# command specific data
+	"supply" : 1,
 	"cost" : [75,0], # Cost [minerals, gas]
 	"file_path" : DWARF_BRAWLER_FILEPATH,
 	"build_time" : 8,
@@ -290,6 +302,7 @@ const TRAIN_DWARF_SCOUT_DICTIONARY: Dictionary[String, Variant] = {
 	"can_queue" : false,
 
 	# command specific data
+	"supply" : 1,
 	"cost" : [75,0], # Cost [minerals, gas]
 	"file_path" : DWARF_SCOUT_FILEPATH,
 	"build_time" : 5,
@@ -299,8 +312,6 @@ const TRAIN_DWARF_SCOUT_DICTIONARY: Dictionary[String, Variant] = {
 	"description" : "Nimble, weak units that can move quickly and outrun most enemies",
 	"sprite_path" : "uid://xdy8auqusfq", # unit_placeholder.png
 }
-
-
 const BUILD_DWARF_SETTLEMENT_DICTIONARY  : Dictionary = {
 	#required command data
 	"mnemonic" : "DW001",
@@ -322,26 +333,6 @@ const BUILD_DWARF_SETTLEMENT_DICTIONARY  : Dictionary = {
 	"description" : "Builds Dwarven Settlement",
 	"sprite_path" : "uid://drsrhq5glvf4f" #building_placeholder.png
 }
-
-##TODO INCOMPLETE
-const BUILD_DWARF_FORGE_DICTIONARY : Dictionary = {
-	#Required command data
-	"mnemonic" : "DW002",
-	"command" : Commands.BUILD,
-	"hotkey" : "F",
-	"is_group" : false,
-	"can_queue" : true,
-
-	#command specific data
-	"cost" : [200,0],
-	"argument" : "location",
-	"file_path" : null,
-
-	#command metadata
-	"name" : "Dwarf Forge",
-	"description" : "Build dwarven forge for weapon research",
-	"sprite_path" : "uid://drsrhq5glvf4f" # building_placeholder.png
-}
 const BUILD_DWARF_BARRACKS_DICTIONARY: Dictionary = {
 	# required command data
 	"mnemonic" : "DW003",
@@ -361,6 +352,42 @@ const BUILD_DWARF_BARRACKS_DICTIONARY: Dictionary = {
 	# command metadata
 	"name" : "Dwarf Barracks",
 	"description" : "Build dwarven barracks, can create warriors",
+	"sprite_path" : "uid://drsrhq5glvf4f" # building_placeholder.png
+}
+## Internal command, does not exist in command dictionaries of units or is visible in UI
+const SET_DEPOT_DICTIONARY : Dictionary[String, Variant] = {
+	#Required command data
+	"mnemonic" : "GC007",
+	"command" : Commands.UNIQUE,
+	"hotkey" : "T",
+	"is_group" : true,
+	"can_queue" : false,
+
+	#command specific data
+	"argument" : "target_node_path",
+
+	#command metadata
+	"name" : "Set Depot",
+	"description" : "Sets the target unit as a depot",
+	"sprite_path" : "",
+}
+##TODO INCOMPLETE
+const BUILD_DWARF_FORGE_DICTIONARY : Dictionary = {
+	#Required command data
+	"mnemonic" : "DW002",
+	"command" : Commands.BUILD,
+	"hotkey" : "F",
+	"is_group" : false,
+	"can_queue" : true,
+
+	#command specific data
+	"cost" : [200,0],
+	"argument" : "location",
+	"file_path" : null,
+
+	#command metadata
+	"name" : "Dwarf Forge",
+	"description" : "Build dwarven forge for weapon research",
 	"sprite_path" : "uid://drsrhq5glvf4f" # building_placeholder.png
 }
 const RESEARCH_DWARF_BLUNDERBUSS_DICTIONARY : Dictionary = {

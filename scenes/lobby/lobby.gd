@@ -184,7 +184,8 @@ func create_lobby(lob_name: String, p_word: String) -> Error:
 	# STAY IN THE LOBBY
 	return Error.OK;
 
-##  This is called to end the lobby session in [Lobby] or [GameLobbyGUI]
+## This is called to end the lobby session in [Lobby] or [LobbyGUI] [br]
+## Gets called by in Main when quit to desktop is called
 func remove_multiplayer_peer() -> Error:
 	for peer_id: String in lobby_player_dictionary.keys():
 		if peer_id == str(multiplayer.get_unique_id()):
@@ -287,16 +288,13 @@ func local_register_player(sender_id: String, new_player_info: Dictionary[String
 	if (lobby_player_dictionary.has(sender_id)):
 		push_error("Recieved register player request on a player that already exists, returning and not updated");
 		return;
-
 	# IMPLEMENTATION SPECIFIC DATA GOES HERE
 	# choose the color of the player for them when they join
-
 	for player: String in lobby_player_dictionary:
 		# go over the list of players, get array of the colors
 		color_arr.append(lobby_player_dictionary[player][GlobalConstants.COLOR_KEY])
 		team_arr.append(lobby_player_dictionary[player][GlobalConstants.TEAM_KEY])
 		slot_arr.append(lobby_player_dictionary[player][GlobalConstants.SLOT_KEY])
-
 	#If this slot is already taken (somehow)
 	if slot_arr.has(new_player_info[GlobalConstants.SLOT_KEY]):
 		while(slot_arr.has(slot_int)):
@@ -306,7 +304,6 @@ func local_register_player(sender_id: String, new_player_info: Dictionary[String
 				break
 		# Assign new slot to player
 		new_player_info[GlobalConstants.SLOT_KEY] = slot_int
-
 	# If this color was already take (somehow)
 	if color_arr.has(new_player_info[GlobalConstants.COLOR_KEY]):
 		while (color_arr.has(color_int)):
@@ -316,7 +313,6 @@ func local_register_player(sender_id: String, new_player_info: Dictionary[String
 				break;
 		# Assign new color to player
 		new_player_info[GlobalConstants.COLOR_KEY] = color_int;
-
 	#if this team is already taken (somehow), find new team to assign to player
 	if (team_arr.has(new_player_info[GlobalConstants.TEAM_KEY])):
 		while (team_arr.has(team_int)):
@@ -326,13 +322,26 @@ func local_register_player(sender_id: String, new_player_info: Dictionary[String
 				break;
 		# Assign new team to player
 		new_player_info[GlobalConstants.TEAM_KEY] = team_int;
-
 	# add player information to dictionary of dictionaries
 	lobby_player_dictionary[sender_id] = new_player_info;
 	# send information to all others connected
 	server_update_player_list.rpc(lobby_player_dictionary);
 	# So the new connector has data
 	server_update_lobby_name.rpc(lobby_name);
+
+## the connecting player will call this when they connect
+## Assign them a team color as well and send that information back to them
+@rpc("any_peer","call_local", "reliable")
+func local_unregister_player(sender_peer_id: String) -> void:
+	if (!is_multiplayer_authority()):
+		return;
+	# only register the player on the server, you will then send this information out on update_player_list function
+	if (!lobby_player_dictionary.has(sender_peer_id)):
+		push_error("cannot remove player that is not in the dictionary");
+		return;
+	var _success: int = lobby_player_dictionary.erase(sender_peer_id);
+	server_update_player_list.rpc(lobby_player_dictionary)
+	#player_disconnected.emit();
 
 
 #send updated player dictionary when we make changes locally
@@ -368,11 +377,9 @@ func server_update_player_list(lobby_dict: Dictionary)-> void:
 	## Multiplayer server ID is 1
 	if(multiplayer.get_remote_sender_id() != get_multiplayer_authority()):
 		return;
-
 	# in case the server has updated our character, update that information first so we can call local data in GUI updates
 	var local_player: Dictionary[String, Variant] = lobby_dict[str(multiplayer.get_unique_id())];
 	LocalPlayerData.lobby_update_dictionary(local_player);
-
 	# update our lobby's reference to players to be the same as the lobby
 	lobby_player_dictionary = lobby_dict;
 
@@ -409,14 +416,14 @@ func on_connected_fail() -> void:
 
 ## This function currently doesn't do anything because the player connects sends their information to the server[br]
 ## Sending peer data to the server causes the server to replicate new information to each peer on lobby update
-func on_peer_connected(id: int) -> void:
+func on_peer_connected(_id: int) -> void:
 	#When a peer connects, add them to the lobby scene UI and send any sort of information you need to send to update them
 	if(multiplayer.is_server()):
 		print("the multiplayer server has recieved a peer that has connected")
 		pass;
 
 func on_peer_disconnected(peer_id: int)->void:
-	if (!multiplayer.is_server()):
+	if (!is_multiplayer_authority()):
 		return;
 	var id: String = str(peer_id);
 	if (lobby_player_dictionary.has(id)):

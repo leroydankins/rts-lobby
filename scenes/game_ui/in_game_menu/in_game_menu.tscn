@@ -1,0 +1,146 @@
+[gd_scene format=3 uid="uid://cxg1yj3m7nu1l"]
+
+[ext_resource type="Script" uid="uid://bu4ldyopl3sww" path="res://scenes/game_ui/in_game_menu/in_game_menu.gd" id="1_tol78"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqmgi"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.20392157, 0.28627452, 0.32156864, 0.7764706)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dgii4"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.15294118, 0.15294118, 0.15294118, 0.17254902)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="InGameMenu" type="Control" unique_id=877775643]
+process_mode = 3
+z_index = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_tol78")
+
+[node name="MenuContainer" type="PanelContainer" parent="." unique_id=837375194]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.4
+anchor_top = 0.3
+anchor_right = 0.6
+anchor_bottom = 0.6
+offset_left = -0.41601563
+offset_top = 0.08798218
+offset_right = 0.4159546
+offset_bottom = 23.087982
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hqmgi")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuContainer" unique_id=1531548087]
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="MenuContainer/VBoxContainer" unique_id=1286674517]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "[Result]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReturnContainer" type="MarginContainer" parent="MenuContainer/VBoxContainer" unique_id=1951207838]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="ReturnToGame" type="Button" parent="MenuContainer/VBoxContainer/ReturnContainer" unique_id=670648006]
+layout_mode = 2
+text = "Return To Game
+"
+
+[node name="ResumeContainer" type="MarginContainer" parent="MenuContainer/VBoxContainer" unique_id=18064230]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="ResumeGame" type="Button" parent="MenuContainer/VBoxContainer/ResumeContainer" unique_id=408157253]
+layout_mode = 2
+text = "Resume Game"
+
+[node name="ScoreContainer" type="MarginContainer" parent="MenuContainer/VBoxContainer" unique_id=1791650046]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="ScoreScreen" type="Button" parent="MenuContainer/VBoxContainer/ScoreContainer" unique_id=62567597]
+layout_mode = 2
+text = "Score Screen
+"
+
+[node name="SettingsContainer" type="MarginContainer" parent="MenuContainer/VBoxContainer" unique_id=2125749249]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="Settings" type="Button" parent="MenuContainer/VBoxContainer/SettingsContainer" unique_id=1196038820]
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitContainer" type="MarginContainer" parent="MenuContainer/VBoxContainer" unique_id=1162492648]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="QuitGame" type="Button" parent="MenuContainer/VBoxContainer/QuitContainer" unique_id=86186706]
+layout_mode = 2
+text = "Quit"
+
+[node name="QuitToDeskContainer" type="MarginContainer" parent="MenuContainer/VBoxContainer" unique_id=481253554]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="QuitToDeskButton" type="Button" parent="MenuContainer/VBoxContainer/QuitToDeskContainer" unique_id=1080203307]
+layout_mode = 2
+text = "Quit To Desktop"
+
+[node name="PausePanel" type="Panel" parent="." unique_id=1785556856]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dgii4")
+metadata/_edit_lock_ = true

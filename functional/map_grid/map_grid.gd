@@ -127,6 +127,7 @@ func clear_highlight()->void:
 		highlight_arr[i][Flags.HIGHLIGHT_FLAG] = 0;
 		highlight_arr.pop_back()
 
+## @deprecated: This currently just returns Vector3.ZERO
 ## This function will be called to allow snapping buildings to the grid, so long as you already know what tiles you need! [br][br]
 ## If you want to get the tiles from a world position, use [method get_building_placement_dictionary]
 func get_tile_world_position(x_start: int, z_start: int, x_size: int, z_size: int) -> Vector3:
@@ -243,7 +244,6 @@ func initialize_grid() ->void:
 					y_layers.append(y_layer)
 				data_arr[Flags.Y_LAYER] = y_layer #The value must be less than 128 since we are representing this with a Byte in the flag array
 			grid[x].append(data_arr)
-	print(y_layers)
 
 
 ## Bakes the matrix of in-game grid tiles that all buildings adhere[br][br]
@@ -326,7 +326,6 @@ func set_up()->void:
 			data_arr[Flags.Y_LAYER] = y_layer #The value must be less than 128 since we are representing this with a Byte in the flag array
 			grid[i].append(data_arr)
 			rid_array.append(instance);
-	print(y_layers)
 
 
 func get_tile_y_value(index: Vector3i) -> float:
@@ -391,13 +390,10 @@ func is_tiles_valid(start: Vector3i, size: Vector3i,building_properties: Array) 
 		for j: int in range (start.z, max_z):
 			tile = grid[i][j];
 			if (tile[Flags.Y_LAYER] !=  y_layer):
-				print("we have uneven heights, returning invalid")
 				return false;
 			if (is_depot && tile[Flags.INVALID_DEPOT_FLAG]):
-				print("is_tiles_valid: invalid depot location @line 395")
 				return false;
 			if (tile[Flags.INVALID_TILE_FLAG] || tile[Flags.USED_FLAG] || tile[Flags.TEMPORARY_INVALID_FLAG]):
-				print("is_tiles_valid: flags failed @line 398")
 				return false # one of the flags or tiles is invalid so we cant do it
 	return true;
 

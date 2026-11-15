@@ -1,0 +1,12 @@
+[gd_resource type="BoxMesh" format=3 uid="uid://dodjqk5q5k6b"]
+
+[ext_resource type="Texture2D" uid="uid://dgw78n4tvgdy1" path="res://resources/noise_texture/new_noise_texture_2d.tres" id="1_bgigq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_svus4"]
+albedo_color = Color(0.3582361, 0.761277, 0.39962712, 1)
+albedo_texture = ExtResource("1_bgigq")
+normal_scale = -16.0
+
+[resource]
+material = SubResource("StandardMaterial3D_svus4")
+size = Vector3(3, 1, 3)

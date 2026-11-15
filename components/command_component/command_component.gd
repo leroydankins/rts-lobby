@@ -61,8 +61,6 @@ func _ready() ->void:
 ## However, may need to RPC so that we can have unit specific animations play for all people?
 ## Safety check if requesting player is same team/color is done at the [CommandController] node prior to RPC
 func request_command(cmd_data: Dictionary) -> void:
-	if(!is_multiplayer_authority()):
-		return
 	## Array [ Mineral Cost , Gas Cost]
 	var cost_arr: Array;
 	## Determines if the command was accepted, initially false and must return be made true
@@ -76,6 +74,7 @@ func request_command(cmd_data: Dictionary) -> void:
 			return;
 	# If we do not queue command, clear the command queue and refund
 	if(!cmd_data.has("queue")):
+		print("flushing command queue")
 		flush_command_queue();
 	cmd_queue.append(cmd_data);
 	#only respond to specific commands that directly interrupt?

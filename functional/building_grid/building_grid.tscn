@@ -18,9 +18,5 @@ col = NodePath("CollisionShape3D")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2.5)
 shape = SubResource("BoxShape3D_utbwi")
 
-[node name="GridTool" type="Node" parent="." unique_id=2145237643 node_paths=PackedStringArray("building_grid", "col")]
+[node name="GridTool" type="Node" parent="." unique_id=2145237643]
 script = ExtResource("2_pu1pa")
-building_grid = NodePath("..")
-col = NodePath("../CollisionShape3D")
-grid_size_x = 5
-grid_size_z = 5

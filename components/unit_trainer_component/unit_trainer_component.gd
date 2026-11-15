@@ -4,7 +4,7 @@ extends Node3D
 #constant used for spawning
 const SPAWN_DISTANCE: int = 3;
 const CONSTRUCTION_COMPLETE: int = 10;
-const BUILD_LIMIT: int = 8;
+#const BUILD_LIMIT: int = 8;
 
 @export var build_time: int;
 @export var build_item: Dictionary;
@@ -14,25 +14,42 @@ const BUILD_LIMIT: int = 8;
 
 var game: GameScene;
 var entity_holder: EntityHolder;
-var feed_resource: FeedResource = preload("uid://wgm62a18h2ce")
+var action_log: ActionLog = preload("uid://wgm62a18h2ce")
+var player_data: PlayerData;
 
 func _ready() ->void:
 	game = get_tree().get_first_node_in_group("game");
 	entity_holder = get_tree().get_first_node_in_group("entity_holder");
+	player_data = game.player_data_manager.player_data_dict[parent.color];
 
+## Used to check before actually appending
+func can_add_build() -> bool:
+	# Subtract 1 because the build queue does not include the build item
+	if(build_queue.size() >= GlobalConstants.BUILD_LIMIT - 1):
+		return false
+	else: return true;
 
-#called in process of the building
+## Does not return bool because it is an action, we will push an ERROR if we are unable to accept this
+func add_build(build_dic: Dictionary) ->void:
+	# Subtract 1 because the build queue does not include the build item
+	if(build_queue.size() >= GlobalConstants.BUILD_LIMIT - 1):
+		push_error("The game took in an actualy unit than it was supposed to")
+	# Quality checks are done above this at the Building level currently
+	build_queue.append(build_dic)
+
+## called in process of the building
 func build(delta: float) -> void:
-	#If we dont have an item to build
+	# If we dont have an item to build
 	if (build_item == null || build_item.is_empty()):
-		#if we have something in the queue, start it
+		# if we have something in the queue, start it
 		if(!build_queue.is_empty()):
 			start_build();
 		return;
-		#add to progress of build
-	build_progress += 1 * delta * build_speed_mult;
-	if build_progress >= build_time:
-		#rpc call build item
+		# add to progress of build
+	if(build_progress < build_time):
+		build_progress += 1 * delta * build_speed_mult;
+	else:
+		# rpc call build item
 		finish_build();
 		pass;
 
@@ -52,10 +69,15 @@ func finish_build() -> void:
 	if (!is_multiplayer_authority()):
 		return;
 	if(build_item.has("file_path")):
+		if(!player_data.has_supply_for(build_item["supply"])):
+			# Cannot spawn the unit yet, hold off
+			# Set unable to finish build
+			return;
 		spawn_unit(build_item["file_path"]);
 	elif (build_item.has("upgrade")):
 		#match upgrade int
 		#call game.update player upgrades
+		#10/8/26 call updated PlayerData?
 		pass;
 	elif (build_item.has("research")):
 		#call game.update player research
@@ -68,8 +90,9 @@ func finish_build() -> void:
 	if (!build_queue.is_empty()):
 		start_build();
 
-#TEMPORARY, MOVE THIS TO BE ACTION CALLED VIA A COMMAND REQUEST HANDLE COMMAND
-#i did
+# TEMPORARY, MOVE THIS TO BE ACTION CALLED VIA A COMMAND REQUEST HANDLE COMMAND
+# i did
+## Should these be called via RPC? Do not believe so since this is being handled as a command from the building sent from [CommandController]
 func cancel_build(p_int: int) -> void:
 	var queued: Dictionary
 	var cost_arr: Array;
@@ -97,7 +120,8 @@ func cancel_build(p_int: int) -> void:
 
 
 ## Spawn function called by multiplayer authority only [br][br]
-## Will build command for the unit if the building has a pre-set target unit or location
+## Creates spawning dictionary for the unit but does NOT instantiate here, has to check if supply is allowed otherwise it waits
+## Will build command for the unit if the building has a pre-set target unit or location [br]
 func spawn_unit(filepath: String) -> void:
 	## Initial vector2 used to determine which position to spawn player
 	var start_vector: Vector2 = Vector2(global_position.x, global_position.z)
@@ -108,9 +132,6 @@ func spawn_unit(filepath: String) -> void:
 	var spawn_dict: Dictionary;
 	## any command you want the unit to have at start
 	var cmd: Dictionary;
-
-
-
 	if (!is_multiplayer_authority()): # Will call RPC to sync with all players
 		return;
 
@@ -134,7 +155,7 @@ func spawn_unit(filepath: String) -> void:
 	"color" = parent.color
 	}
 	# Resource Depot is checked as a property in the entity when they are instantaited in entity holder
-	if(parent.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT)):
+	if(parent.building_type.has(GlobalConstants.BuildingType.DEPOT)):
 		spawn_dict["resource_depot"] = parent.get_path(); #set path of this unit in the tree for RPC call
 
 	entity_holder.instantiate_entity.rpc(spawn_dict, cmd); # call this on every player

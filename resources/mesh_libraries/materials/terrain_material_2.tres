@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bxkk6bfo3cy03"]
+
+[ext_resource type="Texture2D" uid="uid://dgw78n4tvgdy1" path="res://resources/noise_texture/new_noise_texture_2d.tres" id="1_h2voi"]
+
+[resource]
+albedo_color = Color(0.85579896, 0.6937557, 0.48893303, 1)
+albedo_texture = ExtResource("1_h2voi")

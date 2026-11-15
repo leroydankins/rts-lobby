@@ -22,6 +22,8 @@ LocalPlayerData="*uid://cfid85p1ex0xi"
 ReplayManager="*uid://c52xk0rxkg112"
 DebugGlobal="*uid://cvjfea0q8veg8"
 Lobby="*uid://dcc12p4tfdrvs"
+GlobalVariables="*uid://dasjoo4vaexey"
+UserConfig="*uid://c7lykw8qlkga5"
 
 [debug]
 
@@ -33,12 +35,9 @@ gdscript/warnings/return_value_discarded=1
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/MarchingSquaresTerrain/plugin.cfg")
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/mode=3
 
 [file_customization]
 

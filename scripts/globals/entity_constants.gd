@@ -13,7 +13,6 @@ const SUPPLY: Dictionary = {
 	dw = DWARF_WORKER,
 	DWARF_FIGHTER = 3,
 }
-
 const DWARF_WORKER: Dictionary= {
 	Supply = 2,
 	HP = 2,
