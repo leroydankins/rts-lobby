@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cfhq7u7hrpr1a"
+path="res://.godot/imported/JDSherbert - Sci Fi UI SFX Pack - Glitching (Loop) - 1.wav-55c94130edad79352a79174cb6c48b8c.sample"
+
+[deps]
+
+source_file="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Glitching (Loop) - 1.wav"
+dest_files=["res://.godot/imported/JDSherbert - Sci Fi UI SFX Pack - Glitching (Loop) - 1.wav-55c94130edad79352a79174cb6c48b8c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,61 +1,7 @@
 class_name DwarfWorker
 extends Unit
-#ENTITY CONSTANTS
-#const ENTITY_NAME: String = "Dwarf Worker"
-#const entity_type: GlobalConstants.EntityType = GlobalConstants.EntityType.UNIT;
-#const ENTITY_NUMBER: EntityConstants.Units = EntityConstants.Units.DWARF_WORKER;
-#const UNIT_TYPE: Array[int] = [GlobalConstants.UnitType.LAND, GlobalConstants.UnitType.BUILDER,]
-#const PREVIEW: Texture2D = preload(GlobalConstants.UNIT_PLACEHOLDER_TEXTURE);
-#const ENTITY_HEIGHT_OFFSET: float = .5;
-#const MOVE_SPEED: float = 4.0;
-#const UNIT_COLLISION_MASK: int = 3;
 
 var action_log : ActionLog = preload(GlobalConstants.ACTION_LOG_PATH)
-@export var resource_mesh: MeshInstance3D
-
-@onready var interact_component: Area3D = get_node("InteractComponent")
-@onready var aggro_component: AggroComponent = get_node("AggroComponent")
-@onready var anim: AnimationPlayer = get_node("Anim")
-@onready var command_component: CommandComponent = get_node("CommandComponent")
-@onready var nav_component: NavComponent = get_node("NavComponent")
-
-
-
-
-#extra game refernces,  bad and get rid of this later
-var player_data_manager: PlayerDataManager;
-var map_grid: MapGrid;
-## Keep a reference to the last known depot for the unit
-var resource_depot: Building
-
-
-#LOCAL VARIABLE, DO NOT SYNC ACROSS PLAYERS
-var interactable_array: Array = [];
-
-#Shows commands that the unit can take
-var cmd_dict: Dictionary[int, Dictionary] = {
-	0: {},
-	1: GlobalConstants.MOVE_TO_DICTIONARY,
-	2: GlobalConstants.ATTACK_MOVE_DICTIONARY,
-	3: {},
-	4: GlobalConstants.BUILD_DWARF_BARRACKS_DICTIONARY,
-	5: {},
-	6: {},
-	7: GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY,
-	8: {},
-	9: {},
-	10: {},
-	11: GlobalConstants.CANCEL_ACTION_DICTIONARY,
-	}
-
-# Export functions to allow for property syncing
-@export var target_pos: Vector3;
-@export var target: Entity;
-#@export var cmd_queue: Array[Dictionary] = [];
-#@export var cmd_history: Array[Dictionary] = [];
-## Slot 0 is amount, slot 1 is Resource Type (GlobalConstants.ResourceType)
-@export var held_resource: Array = [0,0];
-
 var build_started: bool = false;
 
 var wait_bool: bool = false;
@@ -63,57 +9,41 @@ var building: Building;
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	cmd_dict = {
+		0: {},
+		1: GlobalConstants.MOVE_TO_DICTIONARY,
+		2: GlobalConstants.ATTACK_MOVE_DICTIONARY,
+		3: {},
+		4: GlobalConstants.BUILD_DWARF_BARRACKS_DICTIONARY,
+		5: {},
+		6: {},
+		7: GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY,
+		8: {},
+		9: {},
+		10: {},
+		11: GlobalConstants.CANCEL_ACTION_DICTIONARY,
+	}
 	var _discard_return: int;
 	map_grid = get_tree().get_first_node_in_group("map_grid")
 	player_data_manager = get_tree().get_first_node_in_group("player_data_manager");
+
 	_discard_return = nav_component.navigation_finished.connect(on_nav_finished);
 	_discard_return = interact_component.body_entered.connect(on_interact_component_entered);
 	_discard_return = interact_component.area_entered.connect(on_interact_component_entered);
 	_discard_return = interact_component.body_exited.connect(on_interact_component_exited);
 	_discard_return = interact_component.area_exited.connect(on_interact_component_exited);
 	_discard_return = aggro_component.aggrod.connect(on_aggrod)
+	if(health_component):
+		health_component.health_bar.max_value = max_health;
+		health_component.health_bar.value = health;
 
-	# check if we don't have a correct building type for resource depot? why the fuck would it be wrong
-	if(resource_depot):
-		if(resource_depot.team != team):
-			resource_depot = null;
-			return;
-		assert(resource_depot.BUILDING_TYPE.has(GlobalConstants.BuildingType.DEPOT));
-
-#func _physics_process(delta: float) ->void:
-	##only do stuff if we are
-	##1. the multipalyer authority
-	##2. we are currently navigating around or moving
-	#if(!is_multiplayer_authority()):
-		#return;
-	#if NavigationServer3D.map_get_iteration_id(navigation_agent.get_navigation_map()) == 0:
-		#return
-	#if(navigating):
-		#var current_agent_position: Vector3 = global_position
-		#var next_path_position: Vector3 = navigation_agent.get_next_path_position()
-		#var new_velocity : Vector3 = current_agent_position.direction_to(next_path_position) * MOVE_SPEED
-		#if navigation_agent.avoidance_enabled:
-			#navigation_agent.set_velocity(new_velocity)
-		#else:
-			#_on_velocity_computed(new_velocity)
-	#else:
-		#velocity = Vector3.ZERO;
-		#if(!is_on_floor()):
-			#velocity += get_gravity();
-		#move_and_slide()
-#
-#func _on_velocity_computed(safe_velocity: Vector3) -> void:
-	#if (!is_multiplayer_authority()):
-		#return;
-	#velocity = safe_velocity
-	#move_and_slide()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	var tar: Node3D;
 	var temp_pos: Vector3;
 	var cmd: Dictionary;
-	if(!health_component.is_alive):
+	if(is_alive):
 		return;
 	if(held_resource[0] != 0):
 		resource_mesh.visible = true;
@@ -240,27 +170,24 @@ func _process(delta: float) -> void:
 # This should already be called by the authority so we can play local things like animations here before authority only actions
 @rpc("authority","call_local","reliable")
 func request_command(cmd_data: Dictionary) -> void:
-	#
-	var command: int = cmd_data["command"]
-	var mnemonic: String = cmd_data["mnemonic"]
-	var depot: Building
+	var entity: Building
 	## Array [ Mineral Cost , Gas Cost]
 	var cost_arr: Array;
 	## Determines if the command was accepted, initially false and must return be made true
 	var success: bool;
 	# If we have unit specific commands they get handled here
-	if command == GlobalConstants.Commands.UNIQUE:
-		match mnemonic:
+	if cmd_data["command"] == GlobalConstants.Commands.UNIQUE:
+		match cmd_data["mnemonic"]:
 			"GC007":
 				if cmd_data.has("target_node_path"):
 					if (!has_node(cmd_data["target_node_path"])):
 						action_log.add_message("Unable to set home base as resource depot because could not find target_node_path")
 						return;
-					depot = get_node(cmd_data["target_node_path"]);
-					if depot.building_type.has(GlobalConstants.BuildingType.DEPOT):
-						resource_depot = depot;
+					entity = get_node(cmd_data["target_node_path"]);
+					if entity.building_type.has(GlobalConstants.BuildingType.DEPOT):
+						resource_depot = entity;
 					else:
-						print(depot.building_type);
+						print(entity.building_type);
 						action_log.add_message("Unable to set home base as resource depot")
 				return;
 	if(!is_multiplayer_authority()):
@@ -627,11 +554,6 @@ func take_damage(damage_int: int, attacking_team: int) -> void:
 			# Should this be done via RPC?
 			get_tree().call_group("entity_holder","request_remove_entity", entity_path) # Called by authority
 
-@rpc("authority", "call_local", "reliable")
-func heal(heal_int: int, healing_node: Entity) -> void:
-	if(!is_multiplayer_authority() || healing_node.team != team):
-		return;
-	health_component.heal(heal_int);
 
 ## Called when nav_component emits signal that we have reached the location desired
 func on_nav_finished() ->void:
@@ -739,3 +661,32 @@ func on_aggrod(enemy: Node3D) -> void:
 	## all unit specific commands like special abilities may be in here but for the most part we just queue the command
 	#if(cmd_queue.size() == 1):
 		#start_command();
+
+
+#func _physics_process(delta: float) ->void:
+	##only do stuff if we are
+	##1. the multipalyer authority
+	##2. we are currently navigating around or moving
+	#if(!is_multiplayer_authority()):
+		#return;
+	#if NavigationServer3D.map_get_iteration_id(navigation_agent.get_navigation_map()) == 0:
+		#return
+	#if(navigating):
+		#var current_agent_position: Vector3 = global_position
+		#var next_path_position: Vector3 = navigation_agent.get_next_path_position()
+		#var new_velocity : Vector3 = current_agent_position.direction_to(next_path_position) * MOVE_SPEED
+		#if navigation_agent.avoidance_enabled:
+			#navigation_agent.set_velocity(new_velocity)
+		#else:
+			#_on_velocity_computed(new_velocity)
+	#else:
+		#velocity = Vector3.ZERO;
+		#if(!is_on_floor()):
+			#velocity += get_gravity();
+		#move_and_slide()
+#
+#func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	#if (!is_multiplayer_authority()):
+		#return;
+	#velocity = safe_velocity
+	#move_and_slide()

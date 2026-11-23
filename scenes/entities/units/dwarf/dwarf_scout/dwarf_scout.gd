@@ -1,39 +1,21 @@
 extends Unit
-
-
 var action_log : ActionLog = preload(GlobalConstants.ACTION_LOG_PATH)
 
-#LOCAL VARIABLE, DO NOT SYNC ACROSS PLAYERS
-var interactable_array: Array = [];
-
-@onready var interact_component: Area3D = get_node("InteractComponent")
-@onready var aggro_component: AggroComponent = get_node("AggroComponent")
-@onready var anim: AnimationPlayer = get_node("Anim")
-@onready var command_component: CommandComponent = get_node("CommandComponent")
-@onready var nav_component: NavComponent = get_node("NavComponent")
-
-
-# Export functions to allow for property syncing
-@export var target_pos: Vector3;
-@export var target: Node3D;
-
-## Shows commands that the unit can take
-var cmd_dict: Dictionary[int, Dictionary] = {
-	0: {},
-	1: GlobalConstants.MOVE_TO_DICTIONARY,
-	2: GlobalConstants.ATTACK_MOVE_DICTIONARY,
-	3: {},
-	4: {},
-	5: {},
-	6: {},
-	7: {},
-	8: {},
-	9: {},
-	10: {},
-	11: GlobalConstants.CANCEL_ACTION_DICTIONARY,
-	}
-
 func _ready() ->void:
+	cmd_dict = {
+		0: {},
+		1: GlobalConstants.MOVE_TO_DICTIONARY,
+		2: GlobalConstants.ATTACK_MOVE_DICTIONARY,
+		3: {},
+		4: {},
+		5: {},
+		6: {},
+		7: {},
+		8: {},
+		9: {},
+		10: {},
+		11: GlobalConstants.CANCEL_ACTION_DICTIONARY,
+	}
 	var _discard_return: int;
 	_discard_return = nav_component.navigation_finished.connect(on_nav_finished);
 	_discard_return = interact_component.body_entered.connect(on_interact_component_entered);
@@ -52,7 +34,6 @@ func request_command(cmd_data: Dictionary) -> void:
 	if(command_component.cmd_queue.size() == 1):
 		start_command();
 	action_log.add_message("Dwarf Scout requested  %s  command!" % cmd_data["name"])
-
 
 func start_command() -> void:
 	var cmd: Dictionary = command_component.cmd_queue[0];
@@ -200,40 +181,6 @@ func attack_target() ->void:
 		return;
 	dmg = base_attack + attack_modifier;
 	target.take_damage(dmg, team);
-
-# combat
-# called by enemy unit or attack area?
-# Only portion of this is called by the authority?
-@rpc("authority", "call_local", "reliable")
-func take_damage(damage_int: int, attacking_team: int) -> void:
-	if(attacking_team == team):
-		# Do we care if the attack came from an enemy or teammate?
-		return;
-	#later we will play death animations!!
-	var is_died: bool = health_component.take_damage(damage_int);
-	if(is_died):
-		# Call death animation play across network?
-		anim.play("RESET");
-		# Set up dying state
-		if(!is_multiplayer_authority()):
-			#refund command queue
-			command_component.flush_command_queue();
-			# We should call the die method here
-			var entity_path: String = get_path();
-			# Should this be done via RPC?
-			print("we died and called the entity older group")
-			get_tree().call_group("entity_holder","request_remove_entity", entity_path) # Called by authority
-		return;
-	return;
-func heal(heal_int: int, healing_node: Entity) -> void:
-	if(!is_multiplayer_authority()):
-		return;
-	# Do we care if they are not the right team here?
-	if(healing_node.team != team):
-		return;
-	health_component.heal(heal_int);
-
-
 
 ## Called when nav_component emits signal that we have reached the location desired
 func on_nav_finished() ->void:

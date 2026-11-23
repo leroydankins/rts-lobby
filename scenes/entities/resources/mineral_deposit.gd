@@ -27,9 +27,6 @@ func extract_resource() -> Array:
 	resource_amount -= return_amt;
 	return [return_amt, RESOURCE_TYPE];
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass;
 
 func set_selected() -> void:
 	is_selected = true;

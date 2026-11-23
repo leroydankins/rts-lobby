@@ -8,12 +8,8 @@ class_name GlobalConstants
 ## Build limit accessed by [InputGUI] to construct the amount of [BuildSlot] UI objects used and by [UnitTrainerComponent] to limit amount trained at one time
 const BUILD_LIMIT : int = 5
 
-
-
-
 #-------------------------
 ### END GAME DATA
-
 
 # Brother we should not have 1 2 3 4 be the team numbers but whatever
 const TEAMS: Dictionary[int, String] = {0 : "1", 1: "2", 2: "3", 3: "4", 99: "neutral"}
@@ -40,6 +36,10 @@ const DWARF_BLUNDERBUSS_FILEPATH: String = "";
 const DWARF_BARRACKS_FILEPATH: String = "uid://sa4f355jrmcj"; #buildings/dwarf_barracks
 const DWARF_BRAWLER_FILEPATH: String = "uid://b5v73hrqfe7wf" #units/dwarf/dwarf_brawler
 const DWARF_SCOUT_FILEPATH: String = "uid://dw4osa4ddatr7" #units/dwarf/dwarf_scout
+
+# ENTITY PRELOADED RESOURCES
+const DWARF_WORKER_PRELOAD: PackedScene = preload(DWARF_WORKER_FILEPATH);
+const DWARF_SETTLEMENT_PRELOAD: PackedScene = preload(DWARF_SETTLEMENT_FILEPATH);
 
 # ENTITY PREVIEW FILEPATHS
 const DWARF_SETTLEMENT_PREVIEW: String = "uid://cvv7t55e4dg88"
@@ -70,6 +70,7 @@ enum EntityAttribute{
 }
 ## Unit Type Enum currently unused
 enum UnitType{
+	NONE,
 	LAND,
 	AIR,
 	SEA,
@@ -79,6 +80,7 @@ enum UnitType{
 }
 ## BUILDING TYPE ENUM currently unused
 enum BuildingType{
+	NONE,
 	TOWNHALL,
 	DEPOT,
 	MONUMENT,
@@ -87,6 +89,7 @@ enum BuildingType{
 }
 ## RESOURCE TYPE
 enum ResourceType{
+	NONE,
 	MINERAL,
 	GAS
 }

@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://jhhshf2am8jm" path="res://components/interact_component/interact_component.tscn" id="4_s5j4y"]
 [ext_resource type="PackedScene" uid="uid://cv673a3v7wsju" path="res://components/aggro_component/aggro_component.tscn" id="5_51nwk"]
 [ext_resource type="Script" uid="uid://ceu2n4mkguec6" path="res://components/sync_component/sync_component.gd" id="6_q1f5c"]
-[ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/navigation_component/nav_component.gd" id="6_s5j4y"]
+[ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/nav_component/nav_component.gd" id="6_s5j4y"]
 [ext_resource type="PackedScene" uid="uid://b25o6ctlk0w71" path="res://components/health_component/health_component.tscn" id="7_wrn01"]
 [ext_resource type="StyleBox" uid="uid://13cokopx1lfh" path="res://resources/healthbar_resource/player_healthbar_back.tres" id="8_fjqhk"]
 [ext_resource type="StyleBox" uid="uid://bskkp8d15ek8w" path="res://resources/healthbar_resource/player_healthbar.tres" id="9_s5j4y"]
@@ -154,30 +154,37 @@ properties/1/replication_mode = 2
 properties/2/path = NodePath(".:position")
 properties/2/spawn = true
 properties/2/replication_mode = 2
-properties/3/path = NodePath("HealthComponent:health")
+properties/3/path = NodePath(".:max_health")
 properties/3/spawn = true
-properties/3/replication_mode = 2
-properties/4/path = NodePath("HealthComponent:max_health")
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:health")
 properties/4/spawn = true
-properties/4/replication_mode = 2
+properties/4/replication_mode = 1
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_q1f5c"]
 viewport_path = NodePath("SubViewport")
 
-[node name="DwarfWorker" type="Area3D" unique_id=123064061 node_paths=PackedStringArray("resource_mesh", "entity_mesh", "sync_component") groups=["entity", "unit"]]
+[node name="DwarfWorker" type="Area3D" unique_id=123064061 node_paths=PackedStringArray("highlight_mesh", "entity_mesh", "anim", "resource_mesh", "interact_component", "sync_component", "health_component", "aggro_component", "command_component", "nav_component") groups=["entity", "unit"]]
 collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_0sj1g")
-resource_mesh = NodePath("UnitMesh/ResourceMesh")
-UNIT_TYPE = Array[int]([0, 4, 5])
-supply_cost = 1
 ENTITY_NAME = "Dwarf Worker"
+UNIT_TYPE = Array[int]([0, 4, 5])
 PREVIEW = ExtResource("2_51nwk")
 base_attack = 6
 base_speed = 3.5
 base_health = 30
+supply_cost = 1
+highlight_mesh = NodePath("HighlightMesh")
 entity_mesh = NodePath("UnitMesh")
+anim = NodePath("Anim")
+resource_mesh = NodePath("UnitMesh/ResourceMesh")
+interact_component = NodePath("InteractComponent")
 sync_component = NodePath("MultiplayerSynchronizer")
+health_component = NodePath("HealthComponent")
+aggro_component = NodePath("AggroComponent")
+command_component = NodePath("CommandComponent")
+nav_component = NodePath("NavComponent")
 metadata/_custom_type_script = "uid://baw40dd4not5w"
 
 [node name="HighlightMesh" parent="." unique_id=1550632870 instance=ExtResource("11_q1f5c")]
@@ -222,8 +229,6 @@ script = ExtResource("6_q1f5c")
 
 [node name="HealthComponent" parent="." unique_id=2041268192 instance=ExtResource("7_wrn01")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.961928, 0)
-health = 25
-max_health = 25
 
 [node name="HPSprite" parent="HealthComponent" index="0" unique_id=1806707282]
 texture = SubResource("ViewportTexture_q1f5c")

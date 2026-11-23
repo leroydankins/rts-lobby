@@ -47,7 +47,6 @@ folder_colors={
 "res://addons/": "gray",
 "res://assets/": "orange",
 "res://components/": "pink",
-"res://functional/": "blue",
 "res://resources/": "yellow",
 "res://scenes/": "green",
 "res://scripts/": "teal"

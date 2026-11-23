@@ -11,8 +11,8 @@
 [ext_resource type="PackedScene" uid="uid://ccb4v6cwse3fm" path="res://assets/placeholder/level/level_ramp.tscn" id="10_wmxar"]
 [ext_resource type="PackedScene" uid="uid://dyfwf80o0ibyn" path="res://scenes/entities/resources/mineral_field.tscn" id="11_417fi"]
 [ext_resource type="PackedScene" uid="uid://cbj3123mjf2ru" path="res://scenes/game_ui/action_feed/action_feed.tscn" id="12_1ypwy"]
-[ext_resource type="PackedScene" uid="uid://brswtdtnw6m5q" path="res://scenes/player_data_manager/player_data_manager.tscn" id="12_3di6p"]
-[ext_resource type="Script" uid="uid://me7gnw2pybgj" path="res://functional/map_grid/map_grid.gd" id="13_jytbd"]
+[ext_resource type="PackedScene" uid="uid://brswtdtnw6m5q" path="res://scenes/game_scene_nodes/player_data_manager/player_data_manager.tscn" id="12_3di6p"]
+[ext_resource type="Script" uid="uid://me7gnw2pybgj" path="res://scenes/game_scene_nodes/map_grid/map_grid.gd" id="13_jytbd"]
 [ext_resource type="Script" uid="uid://cc6s15foyv78m" path="res://scenes/game_scene_nodes/state_manager/state_manager.gd" id="15_1ypwy"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_wmxar"]

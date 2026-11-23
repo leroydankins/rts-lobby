@@ -24,7 +24,7 @@ var global_building_array: Array[Node3D] = [];
 ## [code] z_start [/code] :    Starting Z Tile in MapGrid [br]
 ## [code] x_size [/code] :     Length of Tiles in X Direction on MapGrid [br]
 ## [code] z_size [/code] :     Length of Tiles in Z Direction on MapGrid [br]
-var building_dictionary: Dictionary[String, Array] = {};
+var grid_dictionary: Dictionary[String, Array] = {};
 ## @experimental: This var may be updated or removed in later versions
 ## Not sure
 var global_resource_array: Array[Node3D] = [];
@@ -101,7 +101,7 @@ func instantiate_building(spawn_dict: Dictionary) ->void:
 
 	register_entity(entity);
 	var entity_node_path: String = entity.get_path();
-	building_dictionary[entity_node_path] = grid_tiles;
+	grid_dictionary[entity_node_path] = grid_tiles;
 
 	entity.global_position = spawn_dict["building_position"];
 
@@ -109,6 +109,7 @@ func instantiate_building(spawn_dict: Dictionary) ->void:
 ## Called via RPC from the authority after doing final checks
 @rpc("authority", "call_local", "reliable")
 func instantiate_entity(spawn_dict: Dictionary, cmd: Dictionary) -> void: #Called in most scenarios, only builders need direct access to node for building
+	# Loading from disk is very slow in gameplay and we should preload all of these things ahead of time
 	var entity: Entity = load(spawn_dict["file_path"]).instantiate();
 	var depot_cmd: Dictionary = GlobalConstants.SET_DEPOT_DICTIONARY.duplicate();
 	var depot_path: String
@@ -147,12 +148,12 @@ func register_building(building: Building, grid_tiles: Array) -> void:
 	add_child(building);
 	entity_node_path = building.get_path();
 	player_data_manager.push_new_building(player_id, entity_node_path);
-	building_dictionary[entity_node_path] = grid_tiles;
+	grid_dictionary[entity_node_path] = grid_tiles;
 
 ## Called locally on every player after we instantiate since you cannot rpc Nodes
 ## Assigns unit to [member global_building_array] and to [member global_unit_array] [br][br]
 ## Calls [PlayerDataManager.push_new_unit] without doing an RPC since this is called already internal to an RPC
-## Does NOT assign to Dictionary [member building_dictionary] due to requiring grid_tiles data present in instantiate building[br][br]
+## Does NOT assign to Dictionary [member grid_dictionary] due to requiring grid_tiles data present in instantiate building[br][br]
 ## Not an RPC, called inside of RPCs
 func register_unit(unit: Unit) -> void:
 	var entity_node_path: String
@@ -165,7 +166,7 @@ func register_unit(unit: Unit) -> void:
 
 ## Called locally on every player after we instantiate since you cannot rpc Nodes
 ## Assigns buildings to [member global_building_array] and units to [member global_unit_array] [br][br]
-## Does NOT assign to Dictionary [member building_dictionary] due to requiring grid_tiles data present in instantiate building [br][br]
+## Does NOT assign to Dictionary [member grid_dictionary] due to requiring grid_tiles data present in instantiate building [br][br]
 ## Not an RPC, called inside of RPCs
 func register_entity(entity: Entity) -> void:
 	var player_id: int = entity.color;
@@ -213,9 +214,9 @@ func remove_entity(entity_path: String) -> void:
 		player_data_manager.push_remove_unit(ent_color, entity_path);
 	elif(entity is Building):
 		## Remove them from the MapGrid
-		if(!building_dictionary.has(entity_path)):
+		if(!grid_dictionary.has(entity_path)):
 			push_warning("Building was not in the grid? May be functionality later if buildings fly like terran!! :3")
-		var grid_tiles: Array = building_dictionary[entity_path];
+		var grid_tiles: Array = grid_dictionary[entity_path];
 		# We will break the array into variables to make the code clearer
 		var x_start: int = grid_tiles[0];
 		var z_start: int = grid_tiles[1];
@@ -223,7 +224,7 @@ func remove_entity(entity_path: String) -> void:
 		var z_size: int = grid_tiles[3];
 		map_grid.free_tiles(x_start,z_start,x_size,z_size);
 		# discard var to ignore warning on discarded return type
-		_n = building_dictionary.erase(entity_path);
+		_n = grid_dictionary.erase(entity_path);
 		player_data_manager.push_remove_building(ent_color, entity_path);
 		#check to see if that was the last building and end game
 		# This can be done at the player data level as well?

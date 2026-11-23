@@ -9,6 +9,9 @@ signal score_screen_event();
 signal game_finished();
 signal settings_pressed();
 
+const START_WORKER_COUNT: int = 3;
+const MAP_SIZE: Vector2 = Vector2(150,150)
+
 @onready var game_clock: Label = $UI_Layer/GameClock
 @export var player_data_manager: PlayerDataManager;
 @onready var command_controller: Node = $CommandController
@@ -63,96 +66,13 @@ func _process(_delta: float) -> void:
 	game_clock.text = "%s: %s: %s" % [hr, minutes, sec]
 	pass
 
-## function that server does to set everyone's information [br][br]
-## iterates over the Lobby dictionary and establish their information [br][br]
-func on_start() -> void:
-	if(!is_multiplayer_authority()):
-		return
-	var p_dict: Dictionary
-	var player_id: int;
-	var player_username: String;
-	var player_race: int;
-	var player_team: int;
-	var player_data: Array = []
-	## See [PlayerDataManager] for dictionary contents
-	var initializing_dict: Dictionary = {};
-	## Initializing Dictionary for game start in [method GameScene.initialize_local_start]
-	var init_dict: Dictionary = {};
-	## Spawning Dictionary used to spawn each player
-	var spawn_dictionary: Dictionary = {};
-	## Int used to dictate which starting location each player [br][br]
-	var start_spot: int = 0;
-	var spawn_loc: Vector3
-	# before all data has been collected for each player and our game dictionary has been created, create the player arr in entity_holder
-	var player_arr: Array[int] = [];
-	for player: String in Lobby.lobby_player_dictionary:
-		player_arr.append(Lobby.lobby_player_dictionary[player][GlobalConstants.COLOR_KEY])
-	# Removed entity_holder initialize rpc because it is nwo done at the playerdatamanager
-	#entity_holder.initialize_player_arr.rpc(player_arr);
-	# For each peer_id in the Lobby
-	for peer_id: String in Lobby.lobby_player_dictionary:
-		p_dict = Lobby.lobby_player_dictionary[peer_id];
-		player_id = p_dict[GlobalConstants.COLOR_KEY];
-		player_username = p_dict[GlobalConstants.USERNAME_KEY]
-		player_race = p_dict[GlobalConstants.RACE_KEY];
-		player_team = p_dict[GlobalConstants.TEAM_KEY];
-
-		# Data is collected from the lobby node and then we do not communicate with lobby after
-		initializing_dict = {
-		"player_id" = player_id, #num int and also is the same as color
-		"player_username" = player_username,
-		"player_race" = player_race,
-		"player_team" = player_team,
-		"player_color" = player_id,
-		"player_mineral" = player_resource,
-		"player_gas" = player_gas,
-		"player_used_supply" = 0,
-		"player_max_supply" = 0,
-		"player_peer_id" = peer_id,
-		"player_playing" = true,
-		"player_is_cpu" = p_dict[GlobalConstants.IS_CPU_KEY],
-		}
-
-		# Call function on player_data_manager to add unit
-
-		# Create this PlayerData object in the player_data_manager
-		player_data_manager.request_new_player(initializing_dict)
-		## Establish this data in the player_data_manager
-		#player_data_manager.player_dict[player_id] = initializing_dict; #player is an int key for the
-
-		init_dict["spawn_id"] = start_spot; #Package starting location to send in RPC
-		spawn_loc = spawns[start_spot].global_position;
-		#spawn the starting player's command center via RPC to all players
-		spawn_dictionary = {
-			"team" = initializing_dict[PlayerDataManager.TEAM_KEY],
-			"player_id" = player_id,
-			"position" = spawn_loc,
-			"color" =  initializing_dict[PlayerDataManager.COLOR_KEY],
-			"race" = initializing_dict[PlayerDataManager.RACE_KEY]
-		}
-		create_initial_player_entities.rpc(spawn_dictionary)
-		start_spot += 1;
-		# If this is not a CPU player, we call an RPC to establish their local client's configuration
-		if(!p_dict[GlobalConstants.IS_CPU_KEY]):
-			initialize_local_start.rpc_id(peer_id.to_int(), init_dict, player_id); # RPC To create local player data, data is repeated in local dict for ease of access
-
-	## Initialize every client dictionaries of all player data after establishing it on the host
-	## This may be outdated now since we RPC every new player on request_new_player
-	#player_data_manager.push_game_data_batch.rpc(player_data_manager.player_dict)
-
-	# RPC call in the next frame so that we can let all the other RPCs get called a frame earlier and keep better sync
-	call_deferred("rpc","start_game")
-
 
 @rpc("authority", "call_local", "reliable")
 func add_entity_from_dict(spawn_dictionary: Dictionary) -> void:
-	if (multiplayer.get_remote_sender_id() != Lobby.multiplayer_server_id):
-		return;
 	if (spawn_dictionary.is_empty()):
 		return;
-	var obj: Node3D = load(spawn_dictionary["file_path"]).instantiate();
+	var obj: Entity = load(spawn_dictionary["file_path"]).instantiate();
 	obj.team = spawn_dictionary["team"];
-	obj.player_id = spawn_dictionary["player_id"];
 	obj.global_position = spawn_dictionary["position"];
 	obj.color = spawn_dictionary["color"]; #color is an int, the object will access the actual color via GlobalConstants
 	entity_holder.add_child(obj);
@@ -160,46 +80,43 @@ func add_entity_from_dict(spawn_dictionary: Dictionary) -> void:
 
 ## Establishes initial units and buildings for each player
 @rpc("authority", "call_local", "reliable")
-func create_initial_player_entities(dict: Dictionary) -> void:
-	var start_building : Node3D;
-	var spawn_path : String;
+func create_initial_player_entities(p_dict: Dictionary) -> void:
+	# Local Var Defines
+	var start_building : Building;
+	var start_worker: Unit;
 	var packed_scene: PackedScene;
-	var spawn_dictionary: Dictionary
+	var building_dic: Dictionary
+	var worker_str: String
 	var building_properties: Array;
-	var tile_size: Array
-	var grid_tiles: Array;
-	var resultant_grid_dictionary: Dictionary
-	if (dict.is_empty()):
-		push_error("BUG AT GAME_SCENE TRYING TO SPAWN INITIAL UNITS");
-		return;
-	match(dict["race"]):
+	var grid_dic: Dictionary
+	match(p_dict["race"]):
 		0:#dwarf
-			spawn_dictionary = GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY
+			building_dic = GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY
+			worker_str = GlobalConstants.DWARF_WORKER_FILEPATH
 			# Include units as well for the spawns?
 		_:
 			#Default is dwarf rn
-			spawn_dictionary = GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY
-	# Local Var Defines
-	building_properties = spawn_dictionary["building_properties"];
-	# Breakout array into ints for clarity on function calls
-	tile_size = spawn_dictionary["tile_size"];
-	resultant_grid_dictionary = map_grid.get_building_placement_dictionary(dict["position"],tile_size[0],tile_size[1],building_properties)
-	spawn_path = spawn_dictionary["file_path"];
-	grid_tiles = resultant_grid_dictionary["grid_tiles"]
-	# Check that it is still valid
-	if(map_grid.is_tiles_valid(Vector3i(grid_tiles[0],0,grid_tiles[1]),Vector3i(grid_tiles[2],0,grid_tiles[3]),building_properties)):
-		map_grid.use_tiles(grid_tiles[0], grid_tiles[1], grid_tiles[2], grid_tiles[3])
-	else: push_error("WTF")
-	packed_scene = load(spawn_path);
-	start_building = packed_scene.instantiate();
-	start_building.team = dict["team"];
-	# color is an int, the object will access the actual color via GlobalConstants
-	start_building.color = dict["color"];
-	## Sets is_constructed to true prior to adding the building to skip the build process
+			building_dic = GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY
+			worker_str = GlobalConstants.DWARF_WORKER_FILEPATH
+	building_properties = building_dic["building_properties"];
+	grid_dic = map_grid.get_building_placement_dictionary(p_dict["position"],building_dic["tile_size"][0],building_dic["tile_size"][1],building_properties)
+	map_grid.use_tiles(grid_dic["grid_tiles"][0], grid_dic["grid_tiles"][1], grid_dic["grid_tiles"][2], grid_dic["grid_tiles"][3])
+	start_building = (load(building_dic["file_path"]) as PackedScene).instantiate();
+	start_building.team = p_dict["team"];
+	start_building.color = p_dict["color"];
+	# Sets is_constructed to true prior to adding the building to scene to skip the build process
 	start_building.is_constructed = true;
-	entity_holder.register_building(start_building, grid_tiles);
-	start_building.global_position = dict["position"];
-	pass;
+	entity_holder.register_building(start_building, grid_dic["grid_tiles"]);
+	start_building.global_position = p_dict["position"];
+
+	packed_scene = load(worker_str)
+	for i: int in START_WORKER_COUNT:
+		start_worker = packed_scene.instantiate();
+		start_worker.team = p_dict["team"];
+		start_worker.color = p_dict["color"];\
+		start_worker.resource_depot = start_building;
+		entity_holder.register_entity(start_worker);
+		start_worker.global_position = p_dict["position"] + Vector3(-2, 0.5, -1 + i)
 
 #set up game for player, called by rpc_id to each specific player
 @rpc("authority", "call_local", "reliable")
@@ -264,14 +181,83 @@ func get_elapsed_time() -> float:
 	var time: float = Time.get_ticks_msec() - start_time;
 	return time;
 
+## function that server does to set everyone's information [br][br]
+## iterates over the Lobby dictionary and establish their information [br][br]
+func on_start() -> void:
+	if(!is_multiplayer_authority()):
+		return
+	var p_dict: Dictionary
+	var player_id: int;
+	var player_username: String;
+	var player_race: int;
+	var player_team: int;
+	## See [PlayerDataManager] for dictionary contents
+	var initializing_dict: Dictionary = {};
+	## Initializing Dictionary for game start in [method GameScene.initialize_local_start]
+	var init_dict: Dictionary = {};
+	## Spawning Dictionary used to spawn each player
+	var spawn_dictionary: Dictionary = {};
+	## Int used to dictate which starting location each player [br][br]
+	var start_spot: int = 0;
+	var spawn_loc: Vector3
+	# before all data has been collected for each player and our game dictionary has been created, create the player arr in entity_holder
+	var player_arr: Array[int] = [];
+	for player: String in Lobby.lobby_player_dictionary:
+		player_arr.append(Lobby.lobby_player_dictionary[player][GlobalConstants.COLOR_KEY])
+	# Removed entity_holder initialize rpc because it is nwo done at the playerdatamanager
+	#entity_holder.initialize_player_arr.rpc(player_arr);
+	# For each peer_id in the Lobby
+	for peer_id: String in Lobby.lobby_player_dictionary:
+		p_dict = Lobby.lobby_player_dictionary[peer_id];
+		player_id = p_dict[GlobalConstants.COLOR_KEY];
+		player_username = p_dict[GlobalConstants.USERNAME_KEY]
+		player_race = p_dict[GlobalConstants.RACE_KEY];
+		player_team = p_dict[GlobalConstants.TEAM_KEY];
+		# Data is collected from the lobby node and then we do not communicate with lobby after
+		initializing_dict = {
+		"player_id" = player_id, #num int and also is the same as color
+		"player_username" = player_username,
+		"player_race" = player_race,
+		"player_team" = player_team,
+		"player_color" = player_id,
+		"player_mineral" = player_resource,
+		"player_gas" = player_gas,
+		"player_used_supply" = 0,
+		"player_max_supply" = 0,
+		"player_peer_id" = peer_id,
+		"player_playing" = true,
+		"player_is_cpu" = p_dict[GlobalConstants.IS_CPU_KEY],
+		}
+		# Call function on player_data_manager to add unit
+		# Create this PlayerData object in the player_data_manager
+		player_data_manager.request_new_player(initializing_dict)
+		## Establish this data in the player_data_manager
+		#player_data_manager.player_dict[player_id] = initializing_dict; #player is an int key for the
 
+		init_dict["spawn_id"] = start_spot; #Package starting location to send in RPC
+		spawn_loc = spawns[start_spot].global_position;
+		#spawn the starting player's command center via RPC to all players
+		spawn_dictionary = {
+			"team" = initializing_dict[PlayerDataManager.TEAM_KEY],
+			"player_id" = player_id,
+			"position" = spawn_loc,
+			"color" =  initializing_dict[PlayerDataManager.COLOR_KEY],
+			"race" = initializing_dict[PlayerDataManager.RACE_KEY]
+		}
+		create_initial_player_entities.rpc(spawn_dictionary)
+		start_spot += 1;
+		# If this is not a CPU player, we call an RPC to establish their local client's configuration
+		if(!p_dict[GlobalConstants.IS_CPU_KEY]):
+			initialize_local_start.rpc_id(peer_id.to_int(), init_dict, player_id); # RPC To create local player data, data is repeated in local dict for ease of access
+	# RPC call in the next frame so that we can let all the other RPCs get called a frame earlier and keep better sync
+	rpc.call_deferred("start_game")
 
 ## Gets called via signal when multiplayer authority from entity_holder signal [br][br]
 ## For consistency with [method on_quit] method we will still just RPC the player_lost method
 func on_player_lost(player_id: int) ->void:
 	request_player_lost.rpc_id(get_multiplayer_authority(),player_id);
 
-#players lose individually, but its a team that wins in the game logic
+## players lose individually, but its a team that wins in the game logic
 func on_team_won(winner_team: int) ->void:
 	if(!is_multiplayer_authority()):
 		return;

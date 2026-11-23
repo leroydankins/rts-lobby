@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://8bicp453oas5" path="res://scenes/game_ui/input_gui/input_gui.gd" id="1_1g0dx"]
 [ext_resource type="StyleBox" uid="uid://booncqehvac65" path="res://resources/theme/placeholder_panel/placeholder_2.tres" id="2_3yvay"]
+[ext_resource type="PackedScene" uid="uid://b0dcvyoxl4v1k" path="res://scenes/game_ui/mini_map.tscn" id="2_16fkg"]
 [ext_resource type="PackedScene" uid="uid://dorecgrnqs4b3" path="res://scenes/game_ui/build_slot/build_slot.tscn" id="3_rprs6"]
 [ext_resource type="PackedScene" uid="uid://bhy8t26r6nqx1" path="res://scenes/game_ui/stat_slot/stat_slot.tscn" id="4_owewc"]
 [ext_resource type="PackedScene" uid="uid://bs3rku8hs8tbe" path="res://scenes/game_ui/command_gui/command_gui.tscn" id="5_4siwq"]
@@ -55,23 +56,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
 
-[node name="MapContainer" type="MarginContainer" parent="Control" unique_id=19303337]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.01
-anchor_top = -0.0044491673
-anchor_right = 0.16
-anchor_bottom = 0.9955508
-grow_vertical = 2
-theme_override_constants/margin_left = 2
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 2
-theme_override_constants/margin_bottom = 2
-metadata/_edit_use_anchors_ = true
-
-[node name="Panel" type="Panel" parent="Control/MapContainer" unique_id=108240840]
-layout_mode = 2
-theme_override_styles/panel = ExtResource("2_3yvay")
+[node name="MapContainer" parent="Control" unique_id=728999971 instance=ExtResource("2_16fkg")]
+layout_mode = 0
+anchors_preset = 0
 
 [node name="EntityContainer" type="PanelContainer" parent="Control" unique_id=70664597]
 layout_mode = 1

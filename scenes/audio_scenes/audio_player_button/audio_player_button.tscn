@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://co4ktxho2enw2"]
+
+[ext_resource type="Script" uid="uid://q0v7gktg3m05" path="res://scenes/audio_scenes/audio_player_button/audio_player_button.gd" id="1_igasr"]
+[ext_resource type="AudioStream" uid="uid://dwwne0lbc7xd8" path="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Cursor - 1.wav" id="2_i12j8"]
+
+[node name="AudioPlayerButton" type="AudioStreamPlayer" unique_id=1069563508]
+script = ExtResource("1_igasr")
+click_audio = ExtResource("2_i12j8")

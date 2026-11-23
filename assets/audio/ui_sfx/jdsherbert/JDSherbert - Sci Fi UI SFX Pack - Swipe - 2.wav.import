@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://77fiw8hfpn8t"
+path="res://.godot/imported/JDSherbert - Sci Fi UI SFX Pack - Swipe - 2.wav-27eb6541138d566400d4e9ea1da55c03.sample"
+
+[deps]
+
+source_file="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Swipe - 2.wav"
+dest_files=["res://.godot/imported/JDSherbert - Sci Fi UI SFX Pack - Swipe - 2.wav-27eb6541138d566400d4e9ea1da55c03.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

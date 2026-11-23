@@ -1,6 +1,6 @@
 class_name UnitTrainerComponent
 extends Node3D
-@onready var parent: Building = get_parent();
+@onready var parent: Entity = get_parent();
 #constant used for spawning
 const SPAWN_DISTANCE: int = 3;
 const CONSTRUCTION_COMPLETE: int = 10;
@@ -141,10 +141,10 @@ func spawn_unit(filepath: String) -> void:
 		cmd = GlobalConstants.TARGET_UNIT_DICTIONARY.duplicate();
 		# assign target by getting path
 		cmd["target_node_path"] = parent.target.get_path();
-	elif(parent.target_location != Vector3.ZERO):
-		end_vector = Vector2(parent.target_location.x, parent.target_location.z);
+	elif(parent.target_pos != Vector3.ZERO):
+		end_vector = Vector2(parent.target_pos.x, parent.target_pos.z);
 		cmd = GlobalConstants.MOVE_TO_DICTIONARY.duplicate();
-		cmd["location"] = parent.target_location;
+		cmd["location"] = parent.target_pos;
 
 	final_vector= (end_vector - start_vector).normalized() * SPAWN_DISTANCE;
 	spawn_position= Vector3(global_position.x + final_vector.x, global_position.y, global_position.z + final_vector.y)    ;

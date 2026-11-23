@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://bonaxfd6o0c4u"]
 
 [ext_resource type="Script" uid="uid://dvk2qpbd0q6ns" path="res://scenes/menus/game_lobby_scene/player_slot_container/player_slot_container.gd" id="1_oi0ho"]
+[ext_resource type="PackedScene" uid="uid://co4ktxho2enw2" path="res://scenes/audio_scenes/audio_player_button/audio_player_button.tscn" id="2_tw4ts"]
+[ext_resource type="AudioStream" uid="uid://cyumrmsg4nd27" path="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Cursor - 4.wav" id="3_85mad"]
 
 [node name="PlayerSlotContainer" type="PanelContainer" unique_id=1349363728]
 script = ExtResource("1_oi0ho")
@@ -74,12 +76,19 @@ layout_mode = 2
 size_flags_horizontal = 10
 text = "Ready"
 
+[node name="AudioPlayerButton" parent="MarginContainer/PlayerSlot/OptionContainer/ReadyBox" unique_id=1069563508 instance=ExtResource("2_tw4ts")]
+click_audio = ExtResource("3_85mad")
+
 [node name="RemoveButton" type="Button" parent="MarginContainer/PlayerSlot/OptionContainer" unique_id=499521743]
 layout_mode = 2
 text = "Remove"
+
+[node name="AudioPlayerButton" parent="MarginContainer/PlayerSlot/OptionContainer/RemoveButton" unique_id=1963547189 instance=ExtResource("2_tw4ts")]
 
 [node name="AddCPUButton" type="Button" parent="MarginContainer/PlayerSlot" unique_id=2118528830]
 layout_mode = 2
 size_flags_horizontal = 10
 size_flags_vertical = 4
 text = "Add CPU"
+
+[node name="AudioPlayerButton" parent="MarginContainer/PlayerSlot/AddCPUButton" unique_id=937673756 instance=ExtResource("2_tw4ts")]

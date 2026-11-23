@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://b54457h476tw3" path="res://scenes/game_scene_nodes/command_controller/command_controller.gd" id="1_otc24"]
 [ext_resource type="SphereMesh" uid="uid://byfj4352ef6tj" path="res://scenes/game_scene_nodes/command_controller/command_controller_target_mesh.tres" id="2_1vf7u"]
-[ext_resource type="PackedScene" uid="uid://ulcfs3d0n4d" path="res://functional/building_preview/building_preview.tscn" id="3_s8f6s"]
+[ext_resource type="PackedScene" uid="uid://ulcfs3d0n4d" path="res://scenes/game_scene_nodes/building_preview/building_preview.tscn" id="3_s8f6s"]
 
 [node name="CommandController" type="Node" unique_id=93029543 groups=["command_controller"]]
 script = ExtResource("1_otc24")

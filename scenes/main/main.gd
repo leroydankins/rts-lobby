@@ -24,7 +24,6 @@ func _ready() -> void:
 	_null_var = Lobby.connection_started.connect(on_connected_to_lobby);
 
 	# Connect to menu screen presses
-	_null_var = main_menu.play_online_pressed.connect(on_play_online);
 	_null_var = main_menu.create_game_pressed.connect(on_create_game);
 	_null_var = main_menu.join_game_pressed.connect(on_join_game);
 	_null_var = main_menu.quit_pressed.connect(on_quit);
@@ -76,9 +75,6 @@ func on_start_game(path: String) ->void:
 	in_game = true;
 	game_holder.add_child(game_instance);
 
-func on_play_online()->void:
-
-	main_menu.hide();
 
 func on_create_game() ->void:
 	main_menu.hide();
@@ -93,7 +89,6 @@ func on_join_game() ->void:
 
 func on_quit()->void:
 	get_tree().quit();
-
 
 
 func on_connected_to_lobby() ->void:

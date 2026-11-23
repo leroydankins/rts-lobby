@@ -1,11 +1,12 @@
 extends Node3D
-
+## Camera controller must be a child of a [GameScene] to properly work [br]
+## Calls [method get_parent] to get GameScene instead of group call, but we can swap later
 
 @onready var camera: Camera3D = $Camera3D;
 var state_manager: StateManager;
+var game_scene: GameScene
 @export var START_POS: Vector3 = Vector3(-50,50, 0);
-@export var limit_x: float = 150;
-@export var limit_z: float = 150;
+
 @export var speed_multiplier: float = 1.5;
 @export_category("Camera movement")
 @export var camera_speed: float = 6.0
@@ -22,6 +23,7 @@ var wasd_enabled: bool = false;
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	state_manager = get_parent().get_node("StateManager")
+	game_scene = (get_parent() as GameScene);
 	camera.position = START_POS
 	if(test):
 		camera.look_at(position);
@@ -66,5 +68,5 @@ func _physics_process(delta: float) -> void:
 	if movement.length() > 0.0:
 		movement = movement.normalized();
 		position += movement * camera_speed * speed_multiplier * delta
-		position.x = clampf(position.x,0,limit_x)
-		position.z = clampf(position.z,0,limit_z);
+		position.x = clampf(position.x,0,game_scene.MAP_SIZE.x)
+		position.z = clampf(position.z,0,game_scene.MAP_SIZE.y);

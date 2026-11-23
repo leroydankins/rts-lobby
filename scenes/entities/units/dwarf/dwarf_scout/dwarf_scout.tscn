@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b25o6ctlk0w71" path="res://components/health_component/health_component.tscn" id="6_5lo3k"]
 [ext_resource type="PackedScene" uid="uid://jhhshf2am8jm" path="res://components/interact_component/interact_component.tscn" id="7_klfhs"]
 [ext_resource type="Script" uid="uid://ceu2n4mkguec6" path="res://components/sync_component/sync_component.gd" id="8_g0ngj"]
-[ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/navigation_component/nav_component.gd" id="9_2im2n"]
+[ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/nav_component/nav_component.gd" id="9_2im2n"]
 [ext_resource type="PackedScene" uid="uid://cv673a3v7wsju" path="res://components/aggro_component/aggro_component.tscn" id="9_ysbks"]
 [ext_resource type="PackedScene" uid="uid://14s0usu8vx7j" path="res://components/highlight_mesh/highlight_mesh.tscn" id="11_mrrop"]
 
@@ -82,21 +82,21 @@ radius = 0.25
 height = 1.0
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2im2n"]
-properties/0/path = NodePath("HealthComponent:health")
+properties/0/path = NodePath("CommandComponent:sync_state")
 properties/0/spawn = true
 properties/0/replication_mode = 2
-properties/1/path = NodePath("HealthComponent:max_health")
+properties/1/path = NodePath(".:position")
 properties/1/spawn = true
 properties/1/replication_mode = 2
-properties/2/path = NodePath("CommandComponent:sync_state")
+properties/2/path = NodePath(".:rotation")
 properties/2/spawn = true
 properties/2/replication_mode = 2
-properties/3/path = NodePath(".:position")
+properties/3/path = NodePath(".:max_health")
 properties/3/spawn = true
-properties/3/replication_mode = 2
-properties/4/path = NodePath(".:rotation")
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:health")
 properties/4/spawn = true
-properties/4/replication_mode = 2
+properties/4/replication_mode = 1
 
 [sub_resource type="Animation" id="Animation_6ntew"]
 
@@ -114,20 +114,27 @@ _data = {
 radius = 0.25
 height = 1.0
 
-[node name="DwarfScout" type="Area3D" unique_id=86560224 node_paths=PackedStringArray("entity_mesh", "sync_component") groups=["entity", "unit"]]
+[node name="DwarfScout" type="Area3D" unique_id=86560224 node_paths=PackedStringArray("highlight_mesh", "entity_mesh", "anim", "interact_component", "sync_component", "health_component", "aggro_component", "command_component", "nav_component") groups=["entity", "unit"]]
 collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_ne42d")
+ENTITY_NAME = "Dwarf Scout"
 ENTITY_NUMBER = 2
 UNIT_TYPE = Array[int]([0])
-supply_cost = 1
+PREVIEW = ExtResource("2_2im2n")
 base_attack = 3
 base_speed = 4.5
 base_health = 20
-ENTITY_NAME = "Dwarf Scout"
-PREVIEW = ExtResource("2_2im2n")
+supply_cost = 1
+highlight_mesh = NodePath("HighlightMesh")
 entity_mesh = NodePath("EntityMesh")
+anim = NodePath("Anim")
+interact_component = NodePath("InteractComponent")
 sync_component = NodePath("SyncComponent")
+health_component = NodePath("HealthComponent")
+aggro_component = NodePath("AggroComponent")
+command_component = NodePath("CommandComponent")
+nav_component = NodePath("NavComponent")
 metadata/_custom_type_script = "uid://jc1lhvqa7ftr"
 
 [node name="HighlightMesh" parent="." unique_id=1550632870 instance=ExtResource("11_mrrop")]
@@ -160,8 +167,6 @@ libraries/ = SubResource("AnimationLibrary_6ntew")
 
 [node name="HealthComponent" parent="." unique_id=378400957 instance=ExtResource("6_5lo3k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3383136, 0)
-health = 24
-max_health = 24
 subview_size = Vector2i(128, 12)
 
 [node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=653312756]

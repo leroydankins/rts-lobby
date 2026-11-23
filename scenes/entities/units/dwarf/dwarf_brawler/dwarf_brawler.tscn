@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://jhhshf2am8jm" path="res://components/interact_component/interact_component.tscn" id="8_6i0bs"]
 [ext_resource type="PackedScene" uid="uid://b25o6ctlk0w71" path="res://components/health_component/health_component.tscn" id="9_fo7cv"]
 [ext_resource type="Script" uid="uid://ceu2n4mkguec6" path="res://components/sync_component/sync_component.gd" id="10_qcys0"]
-[ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/navigation_component/nav_component.gd" id="14_qdo67"]
+[ext_resource type="Script" uid="uid://doytopsoqqvoe" path="res://components/nav_component/nav_component.gd" id="14_qdo67"]
 
 [sub_resource type="Shader" id="Shader_1dcwv"]
 code = "shader_type spatial;
@@ -91,10 +91,10 @@ properties/1/replication_mode = 2
 properties/2/path = NodePath("CommandComponent:sync_state")
 properties/2/spawn = true
 properties/2/replication_mode = 2
-properties/3/path = NodePath("HealthComponent:health")
+properties/3/path = NodePath(".:health")
 properties/3/spawn = true
 properties/3/replication_mode = 2
-properties/4/path = NodePath("HealthComponent:max_health")
+properties/4/path = NodePath(".:max_health")
 properties/4/spawn = true
 properties/4/replication_mode = 2
 
@@ -121,19 +121,27 @@ _data = {
 [sub_resource type="CylinderMesh" id="CylinderMesh_1xdpu"]
 height = 1.0
 
-[node name="dwarf_brawler" type="Area3D" unique_id=530992823 node_paths=PackedStringArray("entity_mesh", "sync_component") groups=["entity", "unit"]]
+[node name="DwarfBrawler" type="Area3D" unique_id=530992823 node_paths=PackedStringArray("highlight_mesh", "entity_mesh", "anim", "interact_component", "sync_component", "health_component", "aggro_component", "command_component", "nav_component") groups=["entity", "unit"]]
 collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_mmvja")
+ENTITY_NAME = "Dwarf Brawler"
+ENTITY_NUMBER = 1
 UNIT_TYPE = Array[int]([0])
-supply_cost = 2
+PREVIEW = ExtResource("2_dscpt")
 base_attack = 10
 base_speed = 4.0
 base_health = 55
-ENTITY_NAME = "Dwarf Brawler"
-PREVIEW = ExtResource("2_dscpt")
+supply_cost = 2
+highlight_mesh = NodePath("HighlightMesh")
 entity_mesh = NodePath("EntityMesh")
+anim = NodePath("Anim")
+interact_component = NodePath("InteractComponent")
 sync_component = NodePath("SyncComponent")
+health_component = NodePath("HealthComponent")
+aggro_component = NodePath("AggroComponent")
+command_component = NodePath("CommandComponent")
+nav_component = NodePath("NavComponent")
 metadata/_custom_type_script = "uid://jc1lhvqa7ftr"
 
 [node name="HighlightMesh" parent="." unique_id=1766444261 instance=ExtResource("2_5wxkg")]
@@ -163,8 +171,6 @@ libraries/ = SubResource("AnimationLibrary_dscpt")
 
 [node name="HealthComponent" parent="." unique_id=378400957 instance=ExtResource("9_fo7cv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0071979, 0)
-health = 30
-max_health = 30
 subview_size = Vector2i(128, 16)
 
 [node name="NavComponent" type="NavigationAgent3D" parent="." unique_id=1823332079]

@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" uid="uid://ce6b25yi4aju4" path="res://scenes/menus/game_lobby_scene/lobby_screen/lobby_screen.gd" id="1_3k7iw"]
 [ext_resource type="PackedScene" uid="uid://bonaxfd6o0c4u" path="res://scenes/menus/game_lobby_scene/player_slot_container/player_slot_container.tscn" id="2_vml2m"]
+[ext_resource type="PackedScene" uid="uid://co4ktxho2enw2" path="res://scenes/audio_scenes/audio_player_button/audio_player_button.tscn" id="3_3y5y6"]
+[ext_resource type="AudioStream" uid="uid://djey77gdfglvf" path="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Select - 1.wav" id="4_ivikg"]
+[ext_resource type="AudioStream" uid="uid://bm1eyv2clhqil" path="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Cancel - 1.wav" id="5_de0d5"]
+[ext_resource type="Script" uid="uid://egtqenw0qefl" path="res://scenes/menus/game_lobby_scene/lobby_screen/audio_stream_player.gd" id="6_ht5iy"]
+[ext_resource type="AudioStream" uid="uid://cyumrmsg4nd27" path="res://assets/audio/ui_sfx/jdsherbert/JDSherbert - Sci Fi UI SFX Pack - Cursor - 4.wav" id="8_585f1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pb32r"]
 bg_color = Color(0.080465816, 0.370062, 0.48236883, 0.38431373)
@@ -216,6 +221,8 @@ disabled = true
 text = "Disconnect Lobby"
 metadata/_edit_use_anchors_ = true
 
+[node name="AudioPlayerButton" parent="LobbyGUI/HostControl/InHostBox/DCLobbyButton" unique_id=730265264 instance=ExtResource("3_3y5y6")]
+
 [node name="StartButton" type="Button" parent="LobbyGUI" unique_id=1785050632]
 layout_mode = 1
 anchors_preset = -1
@@ -229,6 +236,9 @@ disabled = true
 text = "Start Game"
 metadata/_edit_use_anchors_ = true
 
+[node name="AudioPlayerButton" parent="LobbyGUI/StartButton" unique_id=1940057584 instance=ExtResource("3_3y5y6")]
+click_audio = ExtResource("4_ivikg")
+
 [node name="ReturnToMain" type="Button" parent="LobbyGUI" unique_id=883118594]
 layout_mode = 1
 anchors_preset = -1
@@ -239,8 +249,12 @@ anchor_bottom = 0.95
 offset_top = 0.35998535
 offset_right = 0.16000366
 offset_bottom = 0.19995117
-text = "Exit Game"
+text = "Return To Main
+"
 metadata/_edit_use_anchors_ = true
+
+[node name="AudioPlayerButton" parent="LobbyGUI/ReturnToMain" unique_id=170063415 instance=ExtResource("3_3y5y6")]
+click_audio = ExtResource("5_de0d5")
 
 [node name="SettingsContainer" type="PanelContainer" parent="LobbyGUI" unique_id=203225791]
 layout_mode = 1
@@ -285,3 +299,8 @@ popup/item_2/text = "Serenity"
 popup/item_2/id = 2
 popup/item_3/text = "Dispatch"
 popup/item_3/id = 3
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1501229107]
+script = ExtResource("6_ht5iy")
+error_sound = ExtResource("5_de0d5")
+success_sound = ExtResource("8_585f1")

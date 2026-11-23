@@ -1,19 +1,5 @@
 class_name PlayerData
 extends Resource
-## EXPLANATION OF RESOURCE TYPE [br][br]
-## player_id:  [int] Assigned to all units owned by of player_id player, same as player_color  [br][br]
-## username:  [String] Username associated with the player established in the Menus, [br][br]
-## race:  [int] Player Race chosen in [Lobby], Race string is accessed from [constant GlobalConstants.RACES] [br][br]
-## team:  [int] value representing Team, used in win condition testing and for determining what is visible [br][br]
-## color:  [int] value same as player_id but used to determine color of units [br][br]
-## mineral:  [int] Amount of mineral resource, managed by [PlayerDataManager] [br][br]
-## gas :  [int] Amount of gas resource, managed by [PlayerDataManager] [br][br]
-## used_supply:  [int] of Current Supply, managed by [PlayerDataManager] [br][br]
-## max_supply :  [int] of Max Supply, managed by [PlayerDataManager] [br][br]
-## peer_id :  [String] Online Multiplayer Peer ID for the individual, used in RPC ID calls but game logic should rely on player_id [br][br]
-## playing :  [bool] for checking players still in game in win/loss conditionals [br][br]
-## is_cpu :  [bool] determines if player is a cpu or a player to RPC [br][br]
-
 ## Subcribers: [ResourceBox]
 ## This is the only one that gets emitted directly from PlayerData and not from the PlayerDataManager at the moment, supply is calculated when units/buildings change
 signal supply_updated(p_supply: int, p_max_supply: int);
@@ -46,17 +32,20 @@ enum Properties{
 	UNIT_ARR,
 	BUILDING_ARR,
 }
-
-
-# Player static information (created at creation)
-## Same as Color
+## Assigned to all units owned by of player_id player, same as player_color [br]
+## Same as [member color]
 var player_id: int
+## Username associated with the player established in the Menus
 var username: String
+## Player Race chosen in [Lobby], Race string is accessed from [constant GlobalConstants.RACES]
 var race: int
+## value same as player_id but used to determine color of units
 var color: int
+## [int] value representing Team, used in win condition testing and for determining what is visible
 var team: int
 ## Multiplayer Peer ID
 var peer_id: String
+## [bool] determines if player is a cpu or a player to RPC [br][br]
 var is_cpu: bool
 # Variable information based on gameplay
 ## Each time this is gotten (get), iterates through unit_arr and calculates what used supply is [br]
@@ -77,8 +66,11 @@ var max_supply: int:
 		if (max_s >= GlobalVariables.max_supply):
 			max_s = GlobalVariables.max_supply
 		return max_s;
+## [int] Amount of mineral resource, managed by [PlayerDataManager]
 var mineral: int
+## Amount of gas resource, managed by [PlayerDataManager]
 var gas: int
+## Checking players still in game in win/loss conditionals [br][br]
 var is_playing: bool = true
 var upgrades: Array[int]
 ## Will need to figure this out
@@ -98,7 +90,6 @@ func _init(id: int, u: String, r: int, t: int, peer: String,cpu: bool, m: int, g
 	mineral = m;
 	gas = g;
 	# Supply starts off at 0 until we have buildings
-
 
 ## Cannot access nodes in the scene as a resource! Must do it in manager RPC wont work here
 func add_building(building: Building) ->void:

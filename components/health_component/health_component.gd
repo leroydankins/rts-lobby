@@ -19,12 +19,7 @@ enum HealthColors
 @onready var health_bar: ProgressBar = $SubViewport/Healthbar
 @onready var hp_sprite: Sprite3D = $HPSprite
 @onready var subview: SubViewport = $SubViewport
-@export_category("Stat Parameters")
-## Edit this in the instanced scene, not in the base scene of the health component
-@export var health: int;
-## Edit this in the instanced scene, not in the base scene of the health component
-@export var max_health: int;
-@export var is_alive: bool = true;
+
 @export_category("Config Paramters")
 ## Only edit this in the engine! Directly edit subview.size in game, this is only for visualizing edits without making editable children!
 @export var subview_size: Vector2i = Vector2i(96, 8):
@@ -52,16 +47,12 @@ func _ready() -> void:
 		health_bar.add_theme_stylebox_override("background", ResourceLoader.load(HEALTHBAR_RESOURCE_BG,"Resource",ResourceLoader.CacheMode.CACHE_MODE_IGNORE))
 		health_bar.add_theme_stylebox_override("fill", ResourceLoader.load(HEALTHBAR_RESOURCE_FILL,"Resource",ResourceLoader.CacheMode.CACHE_MODE_IGNORE))
 	else:
-		health_bar.max_value = max_health;
-		health_bar.value = health;
 		#TODO
-		#if(global bool to have healthbars show always):
-			#visible = true;
-		#else:
-		hide_health();
+		if(UserConfig.show_healthbars):
+			visible = true;
+		pass
 	set_health_color(default_color)
 	set_health_size(subview_size);
-
 
 func set_health_color(color_int: int) ->void:
 	var color_res: StyleBoxFlat = health_bar.get_theme_stylebox("fill",)
@@ -72,32 +63,8 @@ func set_health_size(size: Vector2i) ->void:
 	p_subview.size = size;
 
 func show_health() ->void:
-	#if(global bool to have healthbars show always):
-		#visible = true;
 	hp_sprite.set_deferred("visible", true);
 
+## Does not check settings for show_healthbars setting
 func hide_health() ->void:
-	#if(global bool to have healthbars show always):
-		#visible = true;
 	hp_sprite.set_deferred("visible", false);
-
-func take_damage(damage_int: int) -> bool:
-	var died: bool = false;
-	#placeholder for when armor is in the game
-	var dmg_reduction: int = 0;
-	var dmg_taken: int = damage_int - dmg_reduction;
-	health -= dmg_taken;
-	health_bar.value = health;
-	if (health <= 0):
-		health = 0;
-		is_alive = false;
-		died = true;
-	return died;
-
-func heal(heal_int: int) -> void:
-	if(health >= max_health):
-		return;
-	health += heal_int;
-	if (health >= max_health):
-		health = max_health;
-	return;

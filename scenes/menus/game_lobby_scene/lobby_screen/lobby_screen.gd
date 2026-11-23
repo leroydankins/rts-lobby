@@ -20,6 +20,8 @@ signal return_main_pressed();
 @onready var disconnect_lobby_button: Button = $LobbyGUI/HostControl/InHostBox/DCLobbyButton
 @onready var uid_label: Label = $LobbyGUI/HostControl/InHostBox/UIDLabel
 
+## Audio Stream Player
+@onready var audio: AudioStreamPlayer = $AudioStreamPlayer
 
 
 ## Used in handling display and control cases for objects and disconnecting
@@ -152,20 +154,21 @@ func on_lobby_data_updated() -> void:
 # /on_lobby_update On Lobby Update END
 
 
-func on_create_lobby_pressed()-> Error:
+func on_create_lobby_pressed()-> void:
 	var password: String;
-	if(lobby_edit.text.is_empty()):
-		return Error.FAILED
 	if(!pass_edit.text.is_empty()):
 		password = pass_edit.text;
-	# Temporary
-	if(username_edit.text.is_empty()):
-		return Error.FAILED;
+	if(lobby_edit.text.is_empty() or username_edit.text.is_empty()):
+		audio.stream = audio.error_sound;
+		audio.play();
+		return
+	audio.stream = audio.success_sound;
+	audio.play();
 	# This will eventually be done with the Steam ID or something shit man idk
 	LocalPlayerData.update_dictionary_data(GlobalConstants.USERNAME_KEY, username_edit.text);
 	## We must implement a password to lobby eventually
-	var err: Error = Lobby.create_lobby(lobby_edit.text, password);
-	return err;
+	var _err: Error = Lobby.create_lobby(lobby_edit.text, password);
+	return
 
 
 
