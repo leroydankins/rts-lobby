@@ -2,8 +2,6 @@
 class_name HealthComponent
 extends Node3D
 
-
-
 const HEALTHBAR_RESOURCE_FILL: String = "uid://bskkp8d15ek8w";
 const HEALTHBAR_RESOURCE_BG: String = "uid://13cokopx1lfh"
 const GREEN_COLOR: Color = Color("58ff78cb");
@@ -50,7 +48,6 @@ func _ready() -> void:
 		#TODO
 		if(UserConfig.show_healthbars):
 			visible = true;
-		pass
 	set_health_color(default_color)
 	set_health_size(subview_size);
 

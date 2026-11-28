@@ -82,21 +82,18 @@ radius = 0.25
 height = 1.0
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2im2n"]
-properties/0/path = NodePath("CommandComponent:sync_state")
+properties/0/path = NodePath(".:position")
 properties/0/spawn = true
 properties/0/replication_mode = 2
-properties/1/path = NodePath(".:position")
+properties/1/path = NodePath(".:rotation")
 properties/1/spawn = true
 properties/1/replication_mode = 2
-properties/2/path = NodePath(".:rotation")
+properties/2/path = NodePath(".:max_health")
 properties/2/spawn = true
 properties/2/replication_mode = 2
-properties/3/path = NodePath(".:max_health")
+properties/3/path = NodePath(".:health")
 properties/3/spawn = true
-properties/3/replication_mode = 1
-properties/4/path = NodePath(".:health")
-properties/4/spawn = true
-properties/4/replication_mode = 1
+properties/3/replication_mode = 2
 
 [sub_resource type="Animation" id="Animation_6ntew"]
 
@@ -119,7 +116,6 @@ collision_layer = 54
 collision_mask = 13
 script = ExtResource("1_ne42d")
 ENTITY_NAME = "Dwarf Scout"
-ENTITY_NUMBER = 2
 UNIT_TYPE = Array[int]([0])
 PREVIEW = ExtResource("2_2im2n")
 base_attack = 3

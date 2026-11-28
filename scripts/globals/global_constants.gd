@@ -56,7 +56,7 @@ const CANCEL_PLACEHOLDER_TEXTURE: String = "uid://cvmj363eynq28"
 
 const ACTION_LOG_PATH: String = "uid://wgm62a18h2ce"
 
-###ENUMS
+## ENUMS
 ## ENTIY_TYPE
 enum EntityType{
 	UNIT,
@@ -114,6 +114,7 @@ enum Commands
 	ATTACK,
 	FOLLOW,
 	GET_RESOURCE,
+	PLACE_BUILDING,
 	BUILD,
 	## Used by buildings to train units or research
 	TRAIN,
@@ -168,7 +169,7 @@ const TARGET_UNIT_DICTIONARY : Dictionary[String, Variant] = {
 	"hotkey" : "T",
 	"is_group" : true,
 	"can_queue" : true,
-
+	"queue" : false,
 	#command specific data
 	"argument" : "target_node_path",
 
@@ -184,6 +185,7 @@ const CANCEL_ACTION_DICTIONARY: Dictionary[String, Variant] = {
 	"hotkey" : "X",
 	"is_group" : true,
 	"can_queue" : false,
+	"queue" : false,
 
 	#command specific data
 
@@ -200,6 +202,7 @@ const MOVE_TO_DICTIONARY: Dictionary[String, Variant] = {
 	"hotkey" : "M",
 	"is_group" : true,
 	"can_queue" : true,
+	"queue" : false,
 
 	#Command specific data
 	"argument" : "location",
@@ -216,6 +219,7 @@ const CANCEL_BUILD_DICTIONARY: Dictionary [String, Variant] = {
 	"hotkey" : "X",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	#command specific data
 	"int": 0,
@@ -233,6 +237,7 @@ const ATTACK_TARGET_DICTIONARY: Dictionary [String, Variant] = {
 	"hotkey" : "", #Not used in direct hot key
 	"is_group" : true,
 	"can_queue" : true,
+	"queue" : false,
 
 	#command specific data
 	"argument" : "target_node_path",
@@ -249,6 +254,7 @@ const ATTACK_MOVE_DICTIONARY: Dictionary [String, Variant] = {
 	"hotkey" : "A",
 	"is_group" : true,
 	"can_queue" : true,
+	"queue" : false,
 
 	#command specific data
 	"argument" : "location",
@@ -265,6 +271,7 @@ const TRAIN_DWARF_WORKER_DICTIONARY: Dictionary[String, Variant] = {
 	"hotkey" : "E",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	# command specific data
 	"supply" : 1,
@@ -284,6 +291,7 @@ const TRAIN_DWARF_BRAWLER_DICTIONARY: Dictionary[String, Variant] = {
 	"hotkey" : "K",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	# command specific data
 	"supply" : 1,
@@ -303,6 +311,7 @@ const TRAIN_DWARF_SCOUT_DICTIONARY: Dictionary[String, Variant] = {
 	"hotkey" : "K",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	# command specific data
 	"supply" : 1,
@@ -318,10 +327,11 @@ const TRAIN_DWARF_SCOUT_DICTIONARY: Dictionary[String, Variant] = {
 const BUILD_DWARF_SETTLEMENT_DICTIONARY  : Dictionary = {
 	#required command data
 	"mnemonic" : "DW001",
-	"command" : Commands.BUILD,
+	"command" : Commands.PLACE_BUILDING,
 	"hotkey" : "E",
 	"is_group" : false,
 	"can_queue" : true,
+	"queue" : false,
 
 	#command specific data
 	"cost" : [400,0], # Cost [minerals, gas]
@@ -339,10 +349,11 @@ const BUILD_DWARF_SETTLEMENT_DICTIONARY  : Dictionary = {
 const BUILD_DWARF_BARRACKS_DICTIONARY: Dictionary = {
 	# required command data
 	"mnemonic" : "DW003",
-	"command" : Commands.BUILD,
+	"command" : Commands.PLACE_BUILDING,
 	"hotkey" : "B",
 	"is_group" : false,
 	"can_queue" : true,
+	"queue" : false,
 
 	# command specific data
 	"cost" : [150,0], # Cost [minerals, gas]
@@ -365,6 +376,7 @@ const SET_DEPOT_DICTIONARY : Dictionary[String, Variant] = {
 	"hotkey" : "T",
 	"is_group" : true,
 	"can_queue" : false,
+	"queue" : false,
 
 	#command specific data
 	"argument" : "target_node_path",
@@ -378,10 +390,11 @@ const SET_DEPOT_DICTIONARY : Dictionary[String, Variant] = {
 const BUILD_DWARF_FORGE_DICTIONARY : Dictionary = {
 	#Required command data
 	"mnemonic" : "DW002",
-	"command" : Commands.BUILD,
+	"command" : Commands.PLACE_BUILDING,
 	"hotkey" : "F",
 	"is_group" : false,
 	"can_queue" : true,
+	"queue" : false,
 
 	#command specific data
 	"cost" : [200,0],
@@ -400,6 +413,7 @@ const RESEARCH_DWARF_BLUNDERBUSS_DICTIONARY : Dictionary = {
 	"hotkey" : "B",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	#command specific data
 	"cost" : [350,200],
@@ -417,6 +431,7 @@ const UPGRADE_ARMOR_1_DICTIONARY : Dictionary = {
 	"hotkey" : "G",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	#Command specific data
 	"cost" : [350,200],
@@ -434,6 +449,7 @@ const UPGRADE_ARMOR_2_DICTIONARY : Dictionary = {
 	"hotkey" : "G",
 	"is_group" : false,
 	"can_queue" : false,
+	"queue" : false,
 
 	#Command specific data
 	"cost" : [350,200],

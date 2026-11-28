@@ -71,7 +71,7 @@ func _process(_delta: float) -> void:
 func add_entity_from_dict(spawn_dictionary: Dictionary) -> void:
 	if (spawn_dictionary.is_empty()):
 		return;
-	var obj: Entity = load(spawn_dictionary["file_path"]).instantiate();
+	var obj: Entity = (load(spawn_dictionary["file_path"]) as PackedScene).instantiate();
 	obj.team = spawn_dictionary["team"];
 	obj.global_position = spawn_dictionary["position"];
 	obj.color = spawn_dictionary["color"]; #color is an int, the object will access the actual color via GlobalConstants
@@ -82,13 +82,13 @@ func add_entity_from_dict(spawn_dictionary: Dictionary) -> void:
 @rpc("authority", "call_local", "reliable")
 func create_initial_player_entities(p_dict: Dictionary) -> void:
 	# Local Var Defines
-	var start_building : Building;
-	var start_worker: Unit;
+	var start_building : Entity;
+	var start_worker: Entity;
 	var packed_scene: PackedScene;
-	var building_dic: Dictionary
-	var worker_str: String
+	var building_dic: Dictionary;
+	var worker_str: String;
 	var building_properties: Array;
-	var grid_dic: Dictionary
+	var grid_dic: Dictionary;
 	match(p_dict["race"]):
 		0:#dwarf
 			building_dic = GlobalConstants.BUILD_DWARF_SETTLEMENT_DICTIONARY

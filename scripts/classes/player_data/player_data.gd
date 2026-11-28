@@ -10,9 +10,9 @@ signal gas_updated(gas: int);
 ## Subscribers: None?
 signal team_updated(new_team:int)
 ## Subscribers: Not sure yet?
-signal units_updated(unit_array: Array[Unit])
+signal units_updated(unit_array: Array[Entity])
 ## Subscribers: Not sure yet?
-signal buildings_updated(building_array: Array[Building]);
+signal buildings_updated(building_array: Array[Entity]);
 
 ## Used in serialization and deserialization of player information
 enum Properties{
@@ -53,15 +53,15 @@ var is_cpu: bool
 var used_supply: int:
 	get:
 		var s: int = 0;
-		for u: Unit in unit_arr:
-			s += u.supply_cost;
+		for e: Entity in unit_arr:
+			s += e.supply_cost;
 		return s;
 ## Each time this is gotten (get), iterates through building_arr and calculates max_supply [br]
 ## In order to ensure all references to this data get updated, we emit a signal [signal supply_updated] when buildings are added or removed
 var max_supply: int:
 	get:
 		var max_s: int = 0;
-		for b: Building in building_arr:
+		for b: Entity in building_arr:
 			max_s += b.added_supply;
 		if (max_s >= GlobalVariables.max_supply):
 			max_s = GlobalVariables.max_supply
@@ -74,9 +74,9 @@ var gas: int
 var is_playing: bool = true
 var upgrades: Array[int]
 ## Will need to figure this out
-var unit_arr: Array[Unit]
+var unit_arr: Array[Entity]
 ## Will need to figure this out
-var building_arr: Array[Building]
+var building_arr: Array[Entity]
 
 ## is_playing auto starts as true
 func _init(id: int, u: String, r: int, t: int, peer: String,cpu: bool, m: int, g: int) ->void:
@@ -92,23 +92,17 @@ func _init(id: int, u: String, r: int, t: int, peer: String,cpu: bool, m: int, g
 	# Supply starts off at 0 until we have buildings
 
 ## Cannot access nodes in the scene as a resource! Must do it in manager RPC wont work here
-func add_building(building: Building) ->void:
-	# update supply
+func add_building(building: Entity) ->void:
 	building_arr.append(building);
 	supply_updated.emit(used_supply, max_supply)
-	print("adding building for ", player_id);
-	pass;
 
 ## Cannot access nodes in the scene as a resource! Must do it in manager
-func add_unit(unit: Unit) ->void:
-	# update supply
+func add_unit(unit: Entity) ->void:
 	unit_arr.append(unit);
 	supply_updated.emit(used_supply, max_supply)
-	print("unit cost %s" % unit.supply_cost);
-	print(used_supply)
 	pass;
 
-func deserialize_player_data(data: Dictionary) ->void:
+func deserialize_player_data(_data: Dictionary) ->void:
 	#put all the data in the right spot here!
 	pass;
 
@@ -131,14 +125,14 @@ func get_upgrades() -> Dictionary:
 	return {};
 
 ## Cannot access nodes in the scene as a resource! Must do it in manager
-func remove_unit(unit: Unit) ->void:
+func remove_unit(unit: Entity) ->void:
 	for i:int in range(unit_arr.size()-1,-1,-1):
 		if(unit == unit_arr[i]):
 			unit_arr.remove_at(i);
 			break;
 	supply_updated.emit(used_supply, max_supply)
 
-func remove_building(building: Building) ->void:
+func remove_building(building: Entity) ->void:
 	for i:int in range(unit_arr.size()-1,-1,-1):
 		if(building == building_arr[i]):
 			building_arr.remove_at(i);

@@ -100,38 +100,10 @@ resource_name = "attack_target"
 length = 2.0
 loop_mode = 1
 step = 0.0333333
-tracks/0/type = "method"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(1.5),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"attack_target"
-}]
-}
 
 [sub_resource type="Animation" id="Animation_gaj3j"]
 resource_name = "extract_resource"
 step = 0.0333333
-tracks/0/type = "method"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath(".")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0.8),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"extract_resource"
-}]
-}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_f2n24"]
 _data = {
@@ -156,10 +128,10 @@ properties/2/spawn = true
 properties/2/replication_mode = 2
 properties/3/path = NodePath(".:max_health")
 properties/3/spawn = true
-properties/3/replication_mode = 1
+properties/3/replication_mode = 2
 properties/4/path = NodePath(".:health")
 properties/4/spawn = true
-properties/4/replication_mode = 1
+properties/4/replication_mode = 2
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_q1f5c"]
 viewport_path = NodePath("SubViewport")
@@ -171,6 +143,7 @@ script = ExtResource("1_0sj1g")
 ENTITY_NAME = "Dwarf Worker"
 UNIT_TYPE = Array[int]([0, 4, 5])
 PREVIEW = ExtResource("2_51nwk")
+max_health = 30
 base_attack = 6
 base_speed = 3.5
 base_health = 30
@@ -197,6 +170,7 @@ mesh = SubResource("CylinderMesh_auf3i")
 
 [node name="ResourceMesh" type="MeshInstance3D" parent="UnitMesh" unique_id=1493570494]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.5)
+visible = false
 mesh = SubResource("BoxMesh_t7rom")
 
 [node name="InteractComponent" parent="." unique_id=1909443595 instance=ExtResource("4_s5j4y")]

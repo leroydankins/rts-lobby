@@ -235,7 +235,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					# If we are not control click, or its not our unit, clear out our selection
 					if(!cntrl  || obj.team != local_player.team):
 						clear_selection();
-
 					has_entity_in_selected = false;
 					for i : int in range(selected.size(),0, -1):
 						if(is_same(selected[i-1],obj)):
@@ -291,7 +290,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		building_preview.clear_data()
 		var cmd: Dictionary = {};
 		var target_node_path: String;
-		var obj: Node3D
+		var obj: Entity
 		var result: Dictionary
 		var location: Vector3
 		if (selected[active_unit].color != local_player.player_id && !DebugGlobal.ignore_unit_team):
@@ -304,14 +303,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if (result.is_empty()):
 			target.hide();
 			return;
-		obj = result["collider"];
-		if (obj is Entity):
+		if result["collider"] is Entity:
+			obj = result["collider"];
 			target_node_path = obj.get_path();
 			#duplication of command dictionary can be redundant since handle_cmd does this as well
 			cmd = GlobalConstants.TARGET_UNIT_DICTIONARY.duplicate();
 			cmd["target_node_path"] = target_node_path;
 			target.hide();
-			#unit
 		else:
 			cmd = GlobalConstants.MOVE_TO_DICTIONARY.duplicate();
 			location = result["position"]
@@ -516,7 +514,7 @@ func select_units_2d_projected() -> void:
 	rect.size = selection_rect.size;
 	var all_entities: Array[Node3D] = entity_holder.global_entity_array;
 	var all_units : Array[Node3D] = entity_holder.global_unit_array;
-	for unit: Unit in all_units:
+	for unit: Entity in all_units:
 		if(rect.has_point(cam.unproject_position(unit.global_position))):
 			if(unit.team == local_player.team):
 				unit.set_selected();
@@ -533,29 +531,21 @@ func select_units_2d_projected() -> void:
 
 ## Called as an event trigger because the player will get initialized AFTER the scene tree has called _ready()
 func on_local_player_added(player: PlayerData) ->void:
-	print("this never happened")
 	var _n: int;
 	local_player = player;
 	game.player_data_manager.local_player_added.disconnect(on_local_player_added);
-
 
 func on_entity_died(path: String) ->void:
 	var entity: Entity
 	# Return if we do not have anything selected
 	if (!selected):
-		print ("this is getting stopped at !selected")
-		return;
-	if(!has_node(path)):
-		print("this is getting stopped at no node_path probably because its already been freed")
 		return;
 	entity = get_node(path);
 	for i: int in range(selected.size() -1, -1, -1):
 		if entity == selected[i]:
-			print(selected[i].get_path());
 			# InputGUI should update so we call emit selected after we remove it from our group
 			entity.unset_selected();
 			selected.remove_at(i);
-			print("selected now has this much stuff", selected);
 			if(!selected):
 				deselected_signal.emit()
 			else:

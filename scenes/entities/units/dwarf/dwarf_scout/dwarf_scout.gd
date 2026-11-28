@@ -1,4 +1,4 @@
-extends Unit
+extends Entity
 var action_log : ActionLog = preload(GlobalConstants.ACTION_LOG_PATH)
 
 func _ready() ->void:
@@ -113,8 +113,8 @@ func start_command() -> void:
 			target_pos = t_pos;
 			aggro_component.can_aggro = true;
 	if(target):
-		for i: int in interactable_array.size(): #check if the target is already in range
-			if(target == interactable_array[i]):
+		for i: int in interact_component.interactable_array.size(): #check if the target is already in range
+			if(target == interact_component.interactable_array[i]):
 				on_nav_finished();
 
 ## Resets all state data and clears out the current command in the command queue
@@ -170,68 +170,62 @@ func update_state() ->void:
 
 # later this may be done via collision shapes?
 func attack_target() ->void:
-	var dmg: int
+	## base attack damage +
+	var dmg: int = base_attack + attack_modifier;
 	if(!is_multiplayer_authority()):
 		return;
-	if(target == null):
+	if(!target == null):
 		return;
-	if ("team" in target):
-		pass;
 	if (target.team == team):
 		return;
-	dmg = base_attack + attack_modifier;
-	target.take_damage(dmg, team);
+	target.take_damage.rpc(dmg);
 
 ## Called when nav_component emits signal that we have reached the location desired
 func on_nav_finished() ->void:
 	update_state();
 
-func on_interact_component_entered(body: Node3D) ->void:
-	var current_command: Dictionary
-	var command_int: int
-	if(!is_multiplayer_authority()):
-		return
-	#should always be something interactable because its my god damn setting!
-	interactable_array.append(body);
-	if(command_component.is_queue_empty()):
-		return;
-	current_command= command_component.get_current_command()
-	command_int = current_command["command"];
-	if(!is_instance_valid(target)):
-		return;
-	if (body != target):
-		return;
-	match command_int:
-		GlobalConstants.Commands.FOLLOW:
-			nav_component.is_navigating = false;
-		GlobalConstants.Commands.ATTACK:
-			nav_component.is_navigating = false;
-			anim.play("attack_target");
 
-func on_interact_component_exited(body: Node3D) ->void:
-	var current_command: Dictionary
-	var command_int: int
+## Interact component should only be grabbing entities due to collision layers
+func on_interact_component_entered(p_entity: Entity) ->void:
 	if(!is_multiplayer_authority()):
 		return
-	for i: int in interactable_array.size():
-		if interactable_array[i] == body:
-			interactable_array.pop_at(i);
-			break;
-	if(command_component.is_queue_empty()):
+	if(command_component.cmd_queue.is_empty()):
 		return;
-	if(!target):
-		return;
+	# Special case scenario when we dont want generic update_state command to just get called right away
+	match command_component.cmd_queue[0]["command"]:
+		GlobalConstants.Commands.MOVE:
+			return;
+		GlobalConstants.Commands.ATTACK:
+			if(p_entity == target):
+				anim.play("attack_target");
+				nav_component.is_navigating = false;
+		GlobalConstants.Commands.FOLLOW:
+			if(target.entity_type == GlobalConstants.EntityType.BUILDING):
+				p_entity = target;
+				if(p_entity.building_type.has(GlobalConstants.BuildingType.DEPOT)):
+					resource_depot = p_entity;
+			nav_component.is_navigating = false;
+		GlobalConstants.Commands.GET_RESOURCE:
+			if (p_entity != target):
+				return;
+		GlobalConstants.Commands.RETURN_RESOURCE:
+			if (p_entity != resource_depot):
+				return;
+	update_state();
+
+# multiplayer authority is checked prior to signal emission
+func on_interact_component_exited(body: Entity) ->void:
 	if (body != target):
 		return;
-	current_command = command_component.get_current_command()
-	command_int = current_command["command"];
-	match command_int:
+	match command_component.cmd_queue[0]:
 		GlobalConstants.Commands.FOLLOW:
 			nav_component.is_navigating = true;
 		GlobalConstants.Commands.ATTACK:
 			if(anim.current_animation == "attack_target"):
-				anim.stop();
+				anim.play("RESET");
 			nav_component.is_navigating = true;
+		_:
+			pass;
 
 func on_aggrod(enemy: Node3D) -> void:
 	var cmd: Dictionary

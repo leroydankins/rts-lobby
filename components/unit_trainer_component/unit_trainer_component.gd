@@ -56,7 +56,6 @@ func build(delta: float) -> void:
 func start_build() -> void:
 	# When we start a build, assign the dictionary to build_item and get rid of it in the queue
 	build_item = build_queue.pop_front()
-	print(build_item)
 	# if there was nothing in the queue then we just close out our build data
 	if (build_item == null || build_item.is_empty()):
 		build_time = 0;
@@ -134,7 +133,6 @@ func spawn_unit(filepath: String) -> void:
 	var cmd: Dictionary;
 	if (!is_multiplayer_authority()): # Will call RPC to sync with all players
 		return;
-
 	if(parent.target != null):
 		end_vector = Vector2(parent.target.global_position.x, parent.target.global_position.z);
 		# Update command to target the unit the parent is targeting
@@ -145,7 +143,6 @@ func spawn_unit(filepath: String) -> void:
 		end_vector = Vector2(parent.target_pos.x, parent.target_pos.z);
 		cmd = GlobalConstants.MOVE_TO_DICTIONARY.duplicate();
 		cmd["location"] = parent.target_pos;
-
 	final_vector= (end_vector - start_vector).normalized() * SPAWN_DISTANCE;
 	spawn_position= Vector3(global_position.x + final_vector.x, global_position.y, global_position.z + final_vector.y)    ;
 	spawn_dict = {
@@ -157,5 +154,4 @@ func spawn_unit(filepath: String) -> void:
 	# Resource Depot is checked as a property in the entity when they are instantaited in entity holder
 	if(parent.building_type.has(GlobalConstants.BuildingType.DEPOT)):
 		spawn_dict["resource_depot"] = parent.get_path(); #set path of this unit in the tree for RPC call
-
 	entity_holder.instantiate_entity.rpc(spawn_dict, cmd); # call this on every player

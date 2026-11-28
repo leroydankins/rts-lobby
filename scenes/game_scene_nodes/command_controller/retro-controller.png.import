@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccd135r3q5hge"
-path="res://.godot/imported/retro-controller.svg-4dce6eb1ac4dea455169661abe15fde0.ctex"
+uid="uid://bwayd0x4yhos8"
+path="res://.godot/imported/retro-controller.png-d2ff997df448bb9e441f26a10117ceac.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/class_icons/command_controller/retro-controller.svg"
-dest_files=["res://.godot/imported/retro-controller.svg-4dce6eb1ac4dea455169661abe15fde0.ctex"]
+source_file="res://scenes/game_scene_nodes/command_controller/retro-controller.png"
+dest_files=["res://.godot/imported/retro-controller.png-d2ff997df448bb9e441f26a10117ceac.ctex"]
 
 [params]
 
@@ -41,6 +41,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

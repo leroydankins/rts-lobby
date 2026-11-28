@@ -203,7 +203,6 @@ func get_building_placement_dictionary(world_pos: Vector3, x_size: int, z_size: 
 ## Creates an array of raycasts for index center and Y value will be used during in game validation [br][br]
 ## Currently, runs on _ready call deferred and thus takes a solid amount of time (30ms) to run for a 100x100 grid.[br][br]
 func initialize_grid() ->void:
-	var time: float = Time.get_ticks_usec()
 	var ray_length: int = 25;
 	var y_height: float;
 	var y_layer: int
@@ -251,7 +250,6 @@ func initialize_grid() ->void:
 ## Currently, runs on _ready and thus takes a solid amount of time (30ms) to run for a 100x100 grid.[br][br]
 ## [b]This must be baked as a @tool script function in implementation[/b]
 func set_up()->void:
-	var time: float = Time.get_ticks_usec()
 	var ray_length: int = 25;
 	var vec_dict: Dictionary
 	var y_height: float;
@@ -383,7 +381,6 @@ func is_tiles_valid(start: Vector3i, size: Vector3i,building_properties: Array) 
 		start.x < 0 or start.z < 0
 		or max_x > grid_size or max_z > grid_size
 	):
-
 		return false;
 	# Iterate through each tile, if they have any invalid marks or if are not equal heights, return invalid
 	for i: int in range(start.x, max_x):

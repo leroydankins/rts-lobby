@@ -1,5 +1,5 @@
 class_name Settlement
-extends Building
+extends Entity
 #@export var highlight_mesh: MeshInstance3D;
 #@export var health_component: HealthComponent;
 @onready var mesh_node: Node3D = $MeshNode
@@ -106,3 +106,25 @@ func request_command(cmd_data: Dictionary) -> void:
 			if(!cmd_data.has("int")):
 				return;
 			unit_trainer_component.cancel_build(cmd_data["int"]);
+
+## override this
+@rpc("authority", "call_local", "reliable")
+func take_damage(damage_int: int) -> void:
+	var dmg_taken: int = damage_int - armor;
+	health -= dmg_taken;
+	if (health <= 0):
+		health = 0;
+		is_alive = false;
+		# Call death animation play across network?
+		#anim.play("RESET");
+		# Set up dying state
+		if(is_multiplayer_authority()):
+			#refund command queue
+			# If it is the build item in progress
+			player_data_manager.refund_resources(color, unit_trainer_component.build_item["cost"])
+			unit_trainer_component.build_item = {};
+			for i: int in unit_trainer_component.build_queue.size():
+				player_data_manager.refund_resources(color, unit_trainer_component.build_queue[i]["cost"])
+			unit_trainer_component.build_queue.clear();
+			entity_holder.request_remove_entity(get_path())
+	health_component.health_bar.value = health;

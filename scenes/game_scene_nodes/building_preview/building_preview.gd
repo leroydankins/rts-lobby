@@ -59,7 +59,6 @@ func show_preview() ->void:
 ## Outputs: None [br]
 func update_placement(new_center_position:Vector3, start_index: Vector3i) ->void:
 	global_position = new_center_position;
-	print(new_center_position)
 	if(map_grid.is_tiles_valid(start_index, current_size, current_properties)):
 		# We can call the tiles green!
 		for rid_dic: Dictionary in rid_dic_array:
@@ -80,9 +79,6 @@ func update_placement(new_center_position:Vector3, start_index: Vector3i) ->void
 			RenderingServer.instance_set_transform(rid_dic["RID"], Transform3D(Basis(), new_center_position + rid_dic["position"])) # Need to update per tile location, not center po
 			# Update their color
 			RenderingServer.instance_geometry_set_material_override(rid_dic["RID"],RED_MATERIAL)
-
-
-
 ## Update Mesh Function [br][br]
 ## Description: Takes in a string Unique ID of a mesh resource and updates the [property building] mesh if it is not the current mesh [br][br]
 ## Inputs: [String] new_mesh: UID of building mesh resource for preview of building [br]
@@ -95,7 +91,7 @@ func update_mesh(new_mesh_string: String) ->void:
 	else:
 		var new_mesh : Mesh  = load(new_mesh_string)
 		building.mesh = new_mesh;
-		var y_height: float = new_mesh.size.y * 0.5;
+		var y_height: float = (new_mesh).size.y * 0.5;
 		building.position = Vector3(0,0 + y_height, 0);
 	current_mesh = new_mesh_string;
 
@@ -135,7 +131,6 @@ func update_size(new_size: Vector3i) ->void:
 			xform = Transform3D(Basis(), global_position + Vector3(x_pos, .25, z_pos))
 			RenderingServer.instance_set_transform(instance, xform)
 			RenderingServer.instance_geometry_set_transparency(instance,.5)
-			print(xform)
 			var rid_dictionary: Dictionary = {
 				"RID" = instance,
 				"index" = Vector3i(i,0,j), # Give me a second
@@ -147,7 +142,6 @@ func update_size(new_size: Vector3i) ->void:
 	#RenderingServer.instance_geometry_set_material_override(rid_array[6],RED_MATERIAL)
 	## update the mesh on all instances that use it, so can be useful
 	#RenderingServer.mesh_surface_set_material(mesh.get_rid(),0,GREEN_MATERIAL);
-	#print("time to do this coloring in microseconds is %s usec" % [Time.get_ticks_usec() - time3])
 
 func update_properties(new_properties: Array) ->void:
 	if(current_properties == new_properties):

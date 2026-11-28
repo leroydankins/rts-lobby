@@ -1,13 +1,7 @@
 class_name DwarfWorker
-extends Unit
-
+extends Entity
 var action_log : ActionLog = preload(GlobalConstants.ACTION_LOG_PATH)
-var build_started: bool = false;
 
-var wait_bool: bool = false;
-var building: Building;
-
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	cmd_dict = {
 		0: {},
@@ -26,63 +20,35 @@ func _ready() -> void:
 	var _discard_return: int;
 	map_grid = get_tree().get_first_node_in_group("map_grid")
 	player_data_manager = get_tree().get_first_node_in_group("player_data_manager");
-
-	_discard_return = nav_component.navigation_finished.connect(on_nav_finished);
-	_discard_return = interact_component.body_entered.connect(on_interact_component_entered);
-	_discard_return = interact_component.area_entered.connect(on_interact_component_entered);
-	_discard_return = interact_component.body_exited.connect(on_interact_component_exited);
-	_discard_return = interact_component.area_exited.connect(on_interact_component_exited);
-	_discard_return = aggro_component.aggrod.connect(on_aggrod)
+	entity_holder = get_tree().get_first_node_in_group("entity_holder")
+	if(is_multiplayer_authority()):
+		_discard_return = nav_component.navigation_finished.connect(on_nav_finished);
+		_discard_return = interact_component.body_entered.connect(on_interact_component_entered);
+		_discard_return = interact_component.area_entered.connect(on_interact_component_entered);
+		_discard_return = interact_component.body_exited.connect(on_interact_component_exited);
+		_discard_return = interact_component.area_exited.connect(on_interact_component_exited);
+		_discard_return = aggro_component.aggrod.connect(on_aggrod)
+		_discard_return = anim.animation_finished.connect(on_anim_finished);
 	if(health_component):
 		health_component.health_bar.max_value = max_health;
 		health_component.health_bar.value = health;
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	var tar: Node3D;
-	var temp_pos: Vector3;
-	var cmd: Dictionary;
-	if(is_alive):
+	if(!is_alive):
 		return;
-	if(held_resource[0] != 0):
-		resource_mesh.visible = true;
-	else:
-		resource_mesh.visible = false;
 	## Find where to look eventually
 	if(!is_multiplayer_authority()):
 		return;
-	if(command_component.is_queue_empty()):
-		# current_state = UnitState.IDLE;
+	if(command_component.cmd_queue.is_empty()):
 		return;
-	# Wait bool is to allow time for RPC calls to server before continuing
-	if(wait_bool):
-		return;
-	cmd = command_component.get_current_command()
-	# have to go in separate function to not interrupt returns on multiplayer sync
-	match cmd["command"]:
-		# CANCEL QUEUE
-		GlobalConstants.Commands.CANCEL:
-			command_component.flush_command_queue();
-			return;
-		# MOVE TO LOCATION
-		GlobalConstants.Commands.MOVE:
-			pass;
+	match command_component.cmd_queue[0]["command"]:
 		GlobalConstants.Commands.BUILD:
-		# BUILD BUILDING
-		#######WILL HAVE TO REWORK THIS
-		# but when tho? erh 2/28/26
-		# now erh 7/22/26
-			if (!build_started):
-				nav_component.is_navigating = true;
-			# if build started
-			else:
-				if(!nav_component.is_navigating):
-					if(!building.is_constructed):
-						building.construction_value += 1 * delta;
-						# add to the value of the building
-					else:
-						finish_command()
+			if(!nav_component.is_navigating):
+				if(!target.is_constructed):
+					target.construction_value += 1 * delta;
+					# add to the value of the building
+				else:
+					finish_command()
 		# END BUILD BUILDING
 		# CURRENTLY NEVER IN HERE
 		GlobalConstants.Commands.TARGET:
@@ -98,71 +64,43 @@ func _process(delta: float) -> void:
 			##TODO Drop them if they leave in game sight? cant target something that is not visible?
 			if(!target):
 				# drop the command because we no longer have a valid target but we did not finish the command
-				tar = get_tree().root.get_node(command_component.cmd_queue[0]["target_node_path"]);
-				if (tar == null):
-					push_error("target did not exist")
+				target = get_tree().root.get_node(command_component.cmd_queue[0]["target_node_path"]);
+				if (!target):
 					nav_component.is_navigating = false;
 					finish_command();
 					return;
-				else:
-					target = tar;
 			# check if we can visibly see the target when we implement fog of war
-			temp_pos = target.global_position;
-			if (nav_component.target_position != temp_pos):
-				nav_component.set_target_position(temp_pos);
-			##no area3d right now, just use 2d vector distance to
-			#var tar_2d: Vector2 = Vector2(t_pos.x, t_pos.z);
-			#var pos_2d: Vector2 = Vector2(global_position.x, global_position.z)
-			##need a way to set navigation for when you hit a target man
-			#if(pos_2d.distance_to(tar_2d) > 1):
-				#navigating = true;
-			#else:
-				#navigating = false;
+			nav_component.set_target_position(target.global_position);
 		#End of follow
 		GlobalConstants.Commands.ATTACK:
 			# Find refernced target in the tree, RPC passes this data as a string nodepath
-			if(!target || !target.health_component.is_alive):
-				finish_command();
-				return;
-			if (!"health_component" in target):
+			if(!target || !target.is_alive):
 				finish_command();
 				return;
 			##check if we can visibly see the target when we implement fog of war
-			temp_pos = target.global_position;
-			if (nav_component.target_position != temp_pos):
-				nav_component.set_target_position(temp_pos);
+			nav_component.set_target_position(target.global_position);
 		GlobalConstants.Commands.GET_RESOURCE:
+			# Currently just WAITS for the them it to be in use
 			if(nav_component.is_navigating == false && anim.current_animation != "extract_resource"):
-				if (target.resource_amount <= 0):
-					##TODO
-					#switch to nearby resource or finish command
-					finish_command();
-					return;
+				if(!interact_component.interactable_array.has(target)):
+					nav_component.set_target_position(target.global_position);
+					nav_component.is_navigating = true;
+					return
 				if (target.in_use):
 					return;
-				wait_bool = true;
+				if (target.resource_amount <= 0):
+					finish_command();
+					return;
 				target.in_use = true;
-				anim.play("extract_resource");
+				play_anim_rpc.rpc("extract_resource")
 		GlobalConstants.Commands.RETURN_RESOURCE:
-			###RETURN RESOURCE
-			#CURRENTLY HARD CODED HOME BUILDING UWU
-			if(resource_depot == null || !is_instance_valid(resource_depot)):
-				#find home building?
-				##TODO
-				resource_depot = null;
+			## RETURN RESOURCE
+			# CURRENTLY HARD CODED HOME BUILDING UWU
+			if(!resource_depot):
 				finish_command();
 				return;
-			if(resource_depot.team != team):
-				resource_depot = null;
-				finish_command();
-			## We dont know if we want to keep the units in scene if they are dead?
-			if(!resource_depot.is_inside_tree()):
-				resource_depot = null;
-				finish_command();
-				return;
-			temp_pos = resource_depot.global_position;
-			if (temp_pos != nav_component.target_position):
-				nav_component.set_target_position(temp_pos);
+			if (resource_depot.global_position != nav_component.target_position):
+				nav_component.set_target_position(resource_depot.global_position);
 		#DEFAULT CASE
 		_:
 			pass;
@@ -170,7 +108,7 @@ func _process(delta: float) -> void:
 # This should already be called by the authority so we can play local things like animations here before authority only actions
 @rpc("authority","call_local","reliable")
 func request_command(cmd_data: Dictionary) -> void:
-	var entity: Building
+	var entity: Entity
 	## Array [ Mineral Cost , Gas Cost]
 	var cost_arr: Array;
 	## Determines if the command was accepted, initially false and must return be made true
@@ -187,11 +125,10 @@ func request_command(cmd_data: Dictionary) -> void:
 					if entity.building_type.has(GlobalConstants.BuildingType.DEPOT):
 						resource_depot = entity;
 					else:
-						print(entity.building_type);
 						action_log.add_message("Unable to set home base as resource depot")
 				return;
 	if(!is_multiplayer_authority()):
-		return
+		return;
 	# Had an Array[int] here called resources not sure what it was for and deleted
 	if(cmd_data.has("cost")): # Rework to use team id instead of cost
 		cost_arr= cmd_data["cost"];
@@ -200,9 +137,14 @@ func request_command(cmd_data: Dictionary) -> void:
 		if (!success):
 			return;
 	# If we do not queue command, clear the command queue and refund
-	if(!cmd_data.has("queue")):
-		print("flushing command queue")
-		command_component.flush_command_queue();
+	if(!cmd_data["queue"] && !command_component.cmd_queue.is_empty()):
+		flush_command_queue();
+		if(anim.current_animation == "extract_resource"):
+			target.in_use = false;
+			target = null;
+			target_pos = Vector3.ZERO;
+			nav_component.is_navigating = false;
+		play_anim_rpc.rpc("RESET");
 	command_component.cmd_queue.append(cmd_data);
 	# all unit specific commands like special abilities may be in here but for the most part we just queue the command
 	if(command_component.cmd_queue.size() == 1):
@@ -210,96 +152,107 @@ func request_command(cmd_data: Dictionary) -> void:
 	action_log.add_message("Dwarf Worker requested  %s  command!" % cmd_data["name"])
 
 func start_command() -> void:
+	if(!is_multiplayer_authority()):
+		return;
 	var cmd: Dictionary = command_component.cmd_queue[0];
 	var t_pos: Vector3;
-	var tar: Node3D
-	var p_building: Building;
-	var p_unit: Unit
-	wait_bool = false;
 	aggro_component.can_aggro = false;
-	action_log.add_message("Dwarf Worker started  %s  command!" % cmd["name"])
 	target = null; # Set target to null and only update target in each command
 	match cmd["command"]:
 		GlobalConstants.Commands.MOVE:
-			#assign location to local var so that we dont have to keep going through dictionary every frame
-			t_pos = cmd["location"];
-			if(t_pos !=nav_component.target_position):
-				nav_component.set_target_position(t_pos)
-			if(nav_component.is_navigating == false):
-				nav_component.is_navigating = true;
-			target_pos = t_pos;
-			return;
+			# assign location to local var so that we dont have to keep going through dictionary every frame
+			nav_component.set_target_position(cmd["location"])
+			nav_component.is_navigating = true;
+			target_pos = cmd["location"];
 		GlobalConstants.Commands.HOLD:
 			nav_component.is_navigating = false;
 			#need a hold bool?
 			return
 		GlobalConstants.Commands.TARGET:
 			#decide what to do based on entity type
-			tar = get_tree().root.get_node(cmd["target_node_path"]);
-			# Check validity of target AND check if visible to player
-			if (!is_instance_valid(tar)):
-				push_error("target did not exist")
-				finish_command();
-				return;
-			else:
-				target = tar;
-			nav_component.set_target_position(target.global_position);
-			nav_component.is_navigating = true;
-			# Reassign command type based on entity
+			target = get_node(cmd["target_node_path"]);
 			match target.entity_type:
 				GlobalConstants.EntityType.UNIT:
-					p_unit = target; # Casts the target as a Unit
 					#Is this unit an enemy? Attack, else, follow
-					if (p_unit.team != team):
+					if (target.team != team):
 						cmd["command"] = GlobalConstants.Commands.ATTACK;
+						nav_component.set_target_position(target.global_position);
+						if(interact_component.interactable_array.has(target)):
+							if (anim.current_animation != "attack_target"):
+								play_anim_rpc.rpc("attack_target");
+						else:
+							nav_component.is_navigating = true;
 					else:
 						cmd["command"] = GlobalConstants.Commands.FOLLOW;
+						nav_component.set_target_position(target.global_position);
+						if(!interact_component.interactable_array.has(target)):
+							nav_component.is_navigating = true;
 				GlobalConstants.EntityType.BUILDING:
-					p_building = target; # Casts the target as a Building
-					if (p_building.team != team):
+					if (target.team != team):
 						cmd["command"] = GlobalConstants.Commands.ATTACK;
+						nav_component.set_target_position(target.global_position);
+						if(interact_component.interactable_array.has(target)):
+							if(anim.current_animation != "attack_target"):
+								play_anim_rpc.rpc("attack_target");
+						else:
+							nav_component.is_navigating = true;
 					else:
-						if(!p_building.is_constructed):
-							building = p_building;
-							build_started = true;
+						if(!target.is_constructed):
 							cmd["command"] = GlobalConstants.Commands.BUILD;
-						elif(p_building.building_type.has(GlobalConstants.BuildingType.DEPOT) && held_resource[0] > 0):
-							resource_depot = p_building;
-							cmd["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
-							set_collision_mask_value(UNIT_COLLISION_MASK,false)
-							set_collision_layer_value(UNIT_COLLISION_MASK,false)
+							nav_component.set_target_position(target.global_position);
+							if(!interact_component.interactable_array.has(target)):
+								nav_component.is_navigating = true;
+						elif(target.building_type.has(GlobalConstants.BuildingType.DEPOT) && held_resource[0] > 0):
+							if(interact_component.interactable_array.has(target)):
+								resource_depot = target;
+								player_data_manager.gain_resources(color,held_resource)
+								# Reset the resource to base
+								held_resource[0] = 0;
+								resource_mesh.hide();
+							else:
+								cmd["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
+								nav_component.set_target_position(target.global_position);
+								nav_component.is_navigating = true;
 						else:
 							cmd["command"] = GlobalConstants.Commands.FOLLOW;
+							nav_component.set_target_position(target.global_position);
+							if(!interact_component.interactable_array.has(target)):
+								nav_component.is_navigating = true;
 				GlobalConstants.EntityType.RESOURCE:
 					cmd["command"] = GlobalConstants.Commands.GET_RESOURCE;
-					set_collision_mask_value(UNIT_COLLISION_MASK,false)
-					set_collision_layer_value(UNIT_COLLISION_MASK,false)
+					nav_component.set_target_position(target.global_position);
+					if(!interact_component.interactable_array.has(target)):
+						nav_component.is_navigating = true;
+					else:
+						if (target.in_use):
+							return;
+						if (target.resource_amount <= 0):
+							finish_command();
+							return;
+						target.in_use = true;
+						play_anim_rpc.rpc("extract_resource")
 		GlobalConstants.Commands.ATTACK:
-			#currently there is no way to send an attack command directly to this point, but will probably implement an attack command via hotkey - erh 2/28/26
-			tar = get_tree().root.get_node(cmd["target_node_path"]);
-			if (!tar):
-				push_error("target did not exist")
-				finish_command();
+			target = get_node(cmd["target_node_path"]);
+			if(target.team == team || target.entity_type == GlobalConstants.EntityType.RESOURCE):
+				command_component.cmd_queue[0]["command"] = GlobalConstants.Commands.FOLLOW;
+				nav_component.set_target_position(target.global_position);
+				nav_component.is_navigating = true;
 				return;
+			if(interact_component.interactable_array.has(target)):
+				if(anim.current_animation != "attack_target"):
+					play_anim_rpc.rpc("attack_target");
 			else:
-				if (!"health_component" in tar):
-					finish_command();
-					return;
-				target = tar;
-			nav_component.set_target_position(target.global_position);
-			nav_component.is_navigating = true;
+				nav_component.set_target_position(target.global_position);
+				nav_component.is_navigating = true;
 		GlobalConstants.Commands.FOLLOW:
 			#currently there is no way to send an follow command directly to this point - erh 2/28/26
-			tar = get_tree().root.get_node(cmd["target_node_path"]);
-			if (!is_instance_valid(tar)):
-				push_error("target did not exist")
-				finish_command();
-				return;
-			else:
-				target = tar;
+			target = get_node(cmd["target_node_path"]);
 			nav_component.set_target_position(target.global_position);
-			nav_component.is_navigating = true;
+			if(!interact_component.interactable_array.has(target)):
+				nav_component.is_navigating = true;
 		GlobalConstants.Commands.BUILD:
+			pass; 
+		GlobalConstants.Commands.PLACE_BUILDING:
 			# If this is a building grid command
 			if(cmd.has("grid_location")):
 				t_pos = cmd["building_position"];
@@ -319,374 +272,260 @@ func start_command() -> void:
 				return;
 		GlobalConstants.Commands.ATTACK_MOVE:
 			# assign location to local var so that we dont have to keep going through dictionary every frame
-			t_pos = cmd["location"];
-			if(t_pos != nav_component.target_position):
-				nav_component.set_target_position(t_pos)
-			if(nav_component.is_navigating == false):
-				nav_component.is_navigating = true;
-			target_pos = t_pos;
+			nav_component.set_target_position(cmd["location"])
+			nav_component.is_navigating = true;
+			target_pos = cmd["location"];
 			aggro_component.can_aggro = true;
-	if(is_instance_valid(target)):
-		for i: int in interactable_array.size(): # check if the target is already in range
-			if(target == interactable_array[i]):
-				print("is this getting called when we start the command?")
-				update_state();
 
-## Resets all state data and clears out the current command in the command queue
-## called only by multipalyer instance
+## Resets all state data and clears out the current command in the command queue [br]
 func finish_command() -> void:
-	#pause to reset state and set up for next command
-	# finish any animation you are on
-	#anim.play("RESET")
-	# sync this with network state
-	if(!command_component.is_queue_empty()):
-		action_log.add_message("Dwarf Worker finished  %s  command!" % command_component.cmd_queue[0]["name"])
-		command_component.end_command();
+	command_component.cmd_queue.pop_front();
 	# reinit state data
-	set_collision_mask_value(UNIT_COLLISION_MASK, true)
-	set_collision_layer_value(UNIT_COLLISION_MASK,true);
-	build_started = false;
-	if(anim.current_animation == "extract_resource" && "in_use" in target):
+	##TODO  Set navigation flags here
+	if(anim.current_animation == "extract_resource"):
 		target.in_use = false;
 	target = null;
 	target_pos = Vector3.ZERO;
 	nav_component.is_navigating = false;
 	aggro_component.can_aggro = false;
-	anim.stop();
+	play_anim_rpc.rpc("RESET");
 	#IDLE STATE DATA
-	if(command_component.is_queue_empty()):
+	if(command_component.cmd_queue.is_empty()):
 		if(aggro_component.auto_aggro):
 			aggro_component.can_aggro = true;
 	else:
-		# start command sets wait_bool to false at the end
-		action_log.add_message("The worker is initiating start_command")
 		start_command();
 
-## Called when we reach a state in action where we proceed to a future step in a command or complete command
-func update_state() ->void:
-	var current_command: Dictionary = command_component.get_current_command();
-	var spawn_dict: Dictionary;
-	var grid_tiles: Array;
-	var x_start: int;
-	var z_start: int;
-	var x_size: int;
-	var z_size: int;
-	var new_target_location: Vector3
-	if(!is_multiplayer_authority()):
-		return
-	if !current_command:
-		return;
-	match current_command["command"]:
-		GlobalConstants.Commands.MOVE:
-			# So if we do not clear the target, this might be immediately causing a problem when we request the command, like going to update command in times that its NOT destination reached
-			# This assumes that we are ONLY calling update_state from a navigation complete signal and that we reached our destination
-			nav_component.is_navigating = false;
-			finish_command();
-		GlobalConstants.Commands.FOLLOW:
-			if(target.entity_type == GlobalConstants.EntityType.BUILDING):
-				if(target.building_type.has(GlobalConstants.BuildingType.DEPOT)):
-					resource_depot = target;
-				finish_command();
-			nav_component.is_navigating = false;
-		GlobalConstants.Commands.BUILD:
-				# I dont actually get this anymore
-				if(build_started == true):
-					nav_component.is_navigating = false;
-					return;
-				# Map Grid Version
-				# Validate these are still available locations
-				if current_command.has("grid_location"):
-					# Move var to start later
-					spawn_dict = current_command.duplicate();
-					grid_tiles = spawn_dict["grid_tiles"];
-					x_start = grid_tiles[0]
-					z_start = grid_tiles[1]
-					x_size = grid_tiles[2]
-					z_size= grid_tiles[3]
-					# placeholder shi rn since we arent in a full scene
-					spawn_dict["color"] = color;
-					spawn_dict["team"] = team;
-					# Check that it is still valid
-					if(map_grid.is_tiles_valid(Vector3i(x_start,0,z_start),Vector3i(x_size,0,z_size),spawn_dict["building_properties"])):
-						#use tiles needs to move to RPC
-						map_grid.use_tiles(x_start, z_start, x_size, z_size)
-						spawn_building_rpc.rpc(spawn_dict)
-					else:
-						finish_command();
-						return;
-					# This will be removed when we properly have the builder spawn it from outside the object, but maintain option for if spawned inside somehow
-					new_target_location = Vector3(global_position.x + 1.5, global_position.y, global_position.z + 1.5);
-					## TODO
-					# DO SOME VALIDITY CHECKING ON IF LOCATION IS OK
-					nav_component.set_target_position(new_target_location);
-					build_started = true;
-					return
-		GlobalConstants.Commands.GET_RESOURCE:
-			nav_component.is_navigating = false;
-			# held resource second slot in array is GlobalConstants.ResourceType
-			if(held_resource[0] > 0 && held_resource[1] == target.RESOURCE_TYPE):
-				var g_pos: Vector3 = resource_depot.global_position;
-				nav_component.set_target_position(g_pos);
-				current_command["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
-				nav_component.is_navigating = true;
-				return;
-			if (target.in_use):
-				return;
-			if (target.resource_amount <= 0):
-				##TODO
-				# switch to nearby resource or finish command
-				finish_command();
-				return;
-			wait_bool = true;
-			target.in_use = true;
-			anim.play("extract_resource");
-		GlobalConstants.Commands.RETURN_RESOURCE:
-			wait_bool = true;
-			nav_component.is_navigating = false;
-			#Final game will use event system and signals to handle this instead of direct coupling I guess? FUTURE ETHAN PROBLEM LOL
-			# Allow resource depots to handle messaging system for resource gain?
-			get_tree().call_group("player_data_manager","gain_resources",color,held_resource)
-			#player_data_manager.gain_resources(color, held_resource);
-			# Reset the resource to base
-			held_resource[0] = 0;
-			current_command["command"] = GlobalConstants.Commands.GET_RESOURCE;
-			if(target.entity_type == GlobalConstants.EntityType.RESOURCE):
-				nav_component.set_target_position(target.global_position);
-				wait_bool = false;
-				nav_component.is_navigating = true;
-			else:
-				finish_command();
-		GlobalConstants.Commands.ATTACK:
-			pass;
-		_:
-			nav_component.is_navigating = false;
-			finish_command();
+## Refunds each command if they have an associated cost and the spending has not started
+func flush_command_queue()->void:
+	# If we do not queue command, clear the command queue and refund
+	if(command_component.cmd_queue[0]["command"] == GlobalConstants.Commands.PLACE_BUILDING):
+		player_data_manager.refund_resources(color,command_component.cmd_queue[0]["cost"])
+	for i: int in range(1,command_component.cmd_queue.size()):
+		if(command_component.cmd_queue[i].has("cost")):
+			player_data_manager.refund_resources(color,command_component.cmd_queue[i]["cost"])
+	# Clear the queued commands queued after refunding for them all, if you do not want to clear the queue, use queue_cmd()
+	command_component.cmd_queue.clear();
 
-
-# special case where the object needs to add the child to keep refernce
 @rpc("authority", "call_local", "reliable")
 func spawn_building_rpc(spawn_dict: Dictionary) -> void:
 	var grid_tiles: Array = spawn_dict["grid_tiles"];
 	var file_path : String = spawn_dict["file_path"]
-	var entity: Node3D = load(file_path).instantiate();
-	entity.team = spawn_dict["team"];
+	var entity: Entity = (load(file_path) as PackedScene).instantiate();
+	var move_cmd: Dictionary = GlobalConstants.MOVE_TO_DICTIONARY.duplicate()
+	var target_cmd: Dictionary = GlobalConstants.TARGET_UNIT_DICTIONARY.duplicate();
+	var command_queue: Array[Dictionary]
+	print("We are TRYING to spawn")
+	entity.team = team;
 	#color is an int, the object will access the actual color via GlobalConstants
-	entity.color = spawn_dict["color"];
+	entity.color = color;
 	# We add child in entity_holder, call the group to not have to get a reference to the node
-	get_tree().call_group("entity_holder","register_building",entity,grid_tiles)
+	entity_holder.register_building(entity, grid_tiles);
 	entity.global_position = spawn_dict["building_position"];
-	building = entity;
+	if(is_multiplayer_authority()):
+		move_cmd["queue"] = true;
+		move_cmd["location"] = Vector3(global_position.x + 2, global_position.y, global_position.z + 2)
+		target_cmd["target_node_path"] = entity.get_path();
+		target_cmd["queue"] = true;
+		command_queue = command_component.cmd_queue.duplicate();
+		command_queue.reverse();
+		command_queue.pop_back();
+		command_queue.append(target_cmd);
+		command_queue.append(move_cmd);
+		command_queue.reverse();
+		command_component.cmd_queue = command_queue;
+		move_cmd["queue"] = true;
+		move_cmd["location"] = Vector3(global_position.x + 2, global_position.y, global_position.z + 2)
+		target_cmd["target_node_path"] = entity.get_path();
+		target_cmd["queue"] = true;
+		start_command();
 
-
-## Called via animation track to gain resources and hold them as the playeranimation track calls
-func extract_resource() -> void:
-	var cmd: Dictionary = command_component.cmd_queue[0];
-	## Resource array[int] that follows the form of [Resource Amount, Resource Type]
-	var arr: Array
-	if cmd["command"] != GlobalConstants.Commands.GET_RESOURCE:
-		anim.play("RESET");
-		return;
-	if (target == null || !is_instance_valid(target)):
-		push_error("target did not exist")
-		finish_command();
-		return;
-	if(!target.has_method("extract_resource")):
-		finish_command();
-		return;
-	if (target.resource_amount <= 0):
-		##TODO
-		#switch to nearby resource or finish command
-		finish_command();
-		return;
-	#get the resource here for now, target resources are syncronized with the multiplayer sync
-	arr = target.extract_resource()
-	#held resource = [resource_amount, resource_type]
-	assert(arr.size() == 2)
-	held_resource = arr;
-	wait_bool = false;
-	target.in_use = false;
-	if(is_instance_valid(resource_depot)):
-		nav_component.set_target_position(resource_depot.global_position);
-		nav_component.is_navigating = true;
-		cmd["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
-	else:
-		action_log.add_message("We are not setting nav to true because the command got overwritten")
-		finish_command();
-
-# combat
-
-#later this may be done via collision shapes?
 func attack_target() ->void:
 	## base attack damage +
-	var dmg: int
+	var dmg: int = base_attack + attack_modifier;
 	if(!is_multiplayer_authority()):
 		return;
-	if(target == null):
+	if(!target):
 		return;
-	if ("team" in target):
-		pass;
 	if (target.team == team):
 		return;
+	target.take_damage.rpc(dmg);
 
-	dmg = base_attack + attack_modifier;
-	target.take_damage.rpc(dmg, team);
-
-
-
-# called by enemy unit or attack area?
 # Only portion of this is called by the authority?
 @rpc("authority", "call_local", "reliable")
-func take_damage(damage_int: int, attacking_team: int) -> void:
-	if(attacking_team == team):
-		# Do we care if the attack came from an enemy or teammate?
-		return;
-	#later we will play death animations!!
-	var is_died: bool = health_component.take_damage(damage_int);
-	if(is_died):
+func take_damage(damage_int: int) -> void:
+	var dmg_taken: int = damage_int - armor;
+	health -= dmg_taken;
+	if (health <= 0):
+		die();
+		health = 0;
+		is_alive = false;
 		# Call death animation play across network?
-		anim.play("RESET");
 		# Set up dying state
 		if(is_multiplayer_authority()):
+			play_anim_rpc.rpc("RESET");
 			#refund command queue
-			command_component.flush_command_queue();
+			flush_command_queue();
 			# We should call the die method here
-			var entity_path: String = get_path();
-			# Should this be done via RPC?
-			get_tree().call_group("entity_holder","request_remove_entity", entity_path) # Called by authority
+			entity_holder.request_remove_entity(get_path())
+	health_component.health_bar.value = health;
 
+@rpc("authority", "call_local", "reliable")
+## override this
+func heal(heal_int: int, healing_team: int) -> void:
+	if(!is_multiplayer_authority()):
+		return;
+	if(health >= max_health || healing_team != team):
+		return;
+	health += heal_int;
+	if (health >= max_health):
+		health = max_health;
+	health_component.health_bar.value = health;
+
+@rpc("authority", "call_local", "reliable")
+func play_anim_rpc(anim_name: String) ->void:
+	anim.play(anim_name);
 
 ## Called when nav_component emits signal that we have reached the location desired
 func on_nav_finished() ->void:
-	update_state();
-
-func on_interact_component_entered(body: Node3D) ->void:
-	var current_command: Dictionary
-	var command_int: int
-	var p_building: Building;
 	if(!is_multiplayer_authority()):
 		return
-	#should always be something interactable because its my god damn setting!
-	interactable_array.append(body);
-	if(command_component.is_queue_empty()):
+	var current_command: Dictionary = command_component.cmd_queue[0];
+	var spawn_dict: Dictionary;
+	nav_component.is_navigating = false;
+	match current_command["command"]:
+		GlobalConstants.Commands.BUILD:
+			nav_component.is_navigating = false;
+		GlobalConstants.Commands.PLACE_BUILDING:
+			# Map Grid Version
+			# Validate these are still available locations
+			if current_command.has("grid_location"):
+				# Move var to start later
+				spawn_dict = {
+					"grid_tiles" = current_command["grid_tiles"],
+					"building_properties" = current_command["building_properties"],
+					"file_path" = current_command["file_path"],
+					"building_position" = current_command["building_position"]
+				}
+				# Check that it is still valid
+				if(map_grid.is_tiles_valid(Vector3i(spawn_dict["grid_tiles"][0],0,spawn_dict["grid_tiles"][1]),Vector3i(spawn_dict["grid_tiles"][2],0,spawn_dict["grid_tiles"][3]),spawn_dict["building_properties"])):
+					#use tiles needs to move to RPC
+					print("Getting stuck here")
+					map_grid.use_tiles(spawn_dict["grid_tiles"][0], spawn_dict["grid_tiles"][1], spawn_dict["grid_tiles"][2], spawn_dict["grid_tiles"][3])
+					spawn_building_rpc.rpc(spawn_dict)
+				else:
+					finish_command();
+		GlobalConstants.Commands.MOVE:
+			nav_component.is_navigating = false;
+			finish_command();
+
+## Interact component should only be grabbing entities due to collision layers
+func on_interact_component_entered(p_entity: Entity) ->void:
+	if(!is_multiplayer_authority()):
+		return
+	if(command_component.cmd_queue.is_empty()):
 		return;
-	current_command= command_component.get_current_command()
-	command_int = current_command["command"];
 	# Special case scenario when we dont want generic update_state command to just get called right away
-	match command_int:
-		# Continuing the call to update_state will assume that we reached out path currently, so stopping here when its an interaction
+	match command_component.cmd_queue[0]["command"]:
 		GlobalConstants.Commands.MOVE:
 			return;
 		GlobalConstants.Commands.ATTACK:
-			anim.play("attack_target");
-			nav_component.is_navigating = false;
+			if(p_entity == target):
+				play_anim_rpc.rpc("attack_target");
+				nav_component.is_navigating = false;
 		GlobalConstants.Commands.FOLLOW:
 			if(target.entity_type == GlobalConstants.EntityType.BUILDING):
-				p_building = target;
-				if(p_building.building_type.has(GlobalConstants.BuildingType.DEPOT)):
-					resource_depot = p_building;
+				if(p_entity.building_type.has(GlobalConstants.BuildingType.DEPOT)):
+					resource_depot = p_entity;
 			nav_component.is_navigating = false;
+		GlobalConstants.Commands.BUILD:
+			if(p_entity == target):
+				nav_component.is_navigating = false;
 		GlobalConstants.Commands.GET_RESOURCE:
-			if (body != target):
-				return;
+			if (p_entity == target):
+				nav_component.is_navigating = false;
+				if (target.resource_amount <= 0):
+					##TODO
+					#switch to nearby resource or finish command
+					finish_command();
+					return;
+				if (target.in_use):
+					return;
+				else:
+					target.in_use = true;
+					play_anim_rpc.rpc("extract_resource")
 		GlobalConstants.Commands.RETURN_RESOURCE:
-			if (body != resource_depot):
-				return;
-	# Moved update_state to the end because calling it before matching the command flushed data before we were ready
-	update_state();
+			if (p_entity == resource_depot):
+				nav_component.is_navigating = false;
+				player_data_manager.gain_resources(color,held_resource)
+				# Reset the resource to base
+				held_resource[0] = 0;
+				resource_mesh.hide();
+				command_component.cmd_queue[0]["command"] = GlobalConstants.Commands.GET_RESOURCE;
+				if(target.entity_type == GlobalConstants.EntityType.RESOURCE):
+					nav_component.set_target_position(target.global_position);
+					nav_component.is_navigating = true;
+				else:
+					finish_command();
+		_: 
+			return;
 
-
-func on_interact_component_exited(body: Node3D) ->void:
-	var current_command: Dictionary
-	var command_int: int
+# multiplayer authority is checked prior to signal emission
+func on_interact_component_exited(body: Entity) ->void:
 	if(!is_multiplayer_authority()):
 		return
-	for i: int in interactable_array.size():
-		if interactable_array[i] == body:
-			interactable_array.pop_at(i);
-			break;
-	if(!target):
-		return;
 	if (body != target):
 		return;
-	current_command = command_component.get_current_command()
-	if(!current_command):
-		return;
-	command_int = current_command["command"];
-	if (command_int == GlobalConstants.Commands.FOLLOW):
-		nav_component.is_navigating = true;
-	elif(command_int == GlobalConstants.Commands.ATTACK):
-		if(anim.current_animation == "attack_target"):
-			anim.stop();
-		nav_component.is_navigating = true;
+	match command_component.cmd_queue[0]:
+		GlobalConstants.Commands.FOLLOW:
+			nav_component.is_navigating = true;
+		GlobalConstants.Commands.ATTACK:
+			if(anim.current_animation == "attack_target"):
+				anim.stop();
+			nav_component.is_navigating = true;
+		_:
+			pass;
 
-func on_aggrod(enemy: Node3D) -> void:
+func on_aggrod(enemy: Entity) -> void:
+	if(!is_multiplayer_authority()):
+		return
 	var cmd: Dictionary
 	#if aggro-able
 	if(!aggro_component.can_aggro):
 		return;
 	# flush the command queue
-	command_component.flush_command_queue();
+	flush_command_queue();
 	#finish whatever you were doing, put that command into history dictionary
 	finish_command();
 	cmd = GlobalConstants.ATTACK_TARGET_DICTIONARY.duplicate();
 	cmd["target_node_path"] = enemy.get_path();
-	command_component.add_command(cmd);
+	command_component.cmd_queue.append(cmd);
 	start_command();
 
-
-# DISCARDED THINGS
-### command data comes in but can be shared among units if we do not duplicate the command
-#@rpc("any_peer","call_local","reliable")
-#func request_command(cmd_data: Dictionary) -> void:
-	#if(!is_multiplayer_authority()):
-		#return
-	#if !cmd_data.has("mnemonic"):
-		#push_error("command invalid");
-		#return;
-	#if(cmd_data.has("cost")): #Rework to use team id instead of cost
-		#var cost_arr: Array = cmd_data["cost"];
-		#var success: bool = player_data_manager.spend_resources(color,cost_arr);
-		#if (!success):
-			#return;
-	## If we do not queue command, clear the command queue and refund
-	#if(!cmd_data.has("queue")):
-		#flush_command_queue();
-#
-	## We generally dont directly set our target or target position direclty in our cmd mnemonic match because it can be a queued command
-	#var cmd_mnemonic: String = cmd_data["mnemonic"]
-	#match cmd_mnemonic:
-		#_: # not a specific command! Queue it up baby
-			#cmd_queue.append(cmd_data);
-	## only respond to specific commands that directly interrupt?
-	## all unit specific commands like special abilities may be in here but for the most part we just queue the command
-	#if(cmd_queue.size() == 1):
-		#start_command();
-
-
-#func _physics_process(delta: float) ->void:
-	##only do stuff if we are
-	##1. the multipalyer authority
-	##2. we are currently navigating around or moving
-	#if(!is_multiplayer_authority()):
-		#return;
-	#if NavigationServer3D.map_get_iteration_id(navigation_agent.get_navigation_map()) == 0:
-		#return
-	#if(navigating):
-		#var current_agent_position: Vector3 = global_position
-		#var next_path_position: Vector3 = navigation_agent.get_next_path_position()
-		#var new_velocity : Vector3 = current_agent_position.direction_to(next_path_position) * MOVE_SPEED
-		#if navigation_agent.avoidance_enabled:
-			#navigation_agent.set_velocity(new_velocity)
-		#else:
-			#_on_velocity_computed(new_velocity)
-	#else:
-		#velocity = Vector3.ZERO;
-		#if(!is_on_floor()):
-			#velocity += get_gravity();
-		#move_and_slide()
-#
-#func _on_velocity_computed(safe_velocity: Vector3) -> void:
-	#if (!is_multiplayer_authority()):
-		#return;
-	#velocity = safe_velocity
-	#move_and_slide()
+func on_anim_finished(anim_name: StringName) ->void:
+	if(!is_multiplayer_authority()):
+		return
+	match anim_name:
+		"extract_resource":
+			if(target.entity_type != GlobalConstants.EntityType.RESOURCE):
+				finish_command();
+				return
+			# returns arr as [resource_amount, resource_type]
+			held_resource = target.extract_resource()
+			if(held_resource[0] == 0):
+				finish_command();
+			resource_mesh.show();
+			target.in_use = false;
+			if(resource_depot):
+				nav_component.set_target_position(resource_depot.global_position);
+				nav_component.is_navigating = true;
+				command_component.cmd_queue[0]["command"] = GlobalConstants.Commands.RETURN_RESOURCE;
+			else:
+				finish_command()
+		"attack_target":
+			var dmg: int = base_attack + attack_modifier;
+			if(!target):
+				return;
+			if (target.team == team):
+				return;
+			target.take_damage.rpc(dmg);

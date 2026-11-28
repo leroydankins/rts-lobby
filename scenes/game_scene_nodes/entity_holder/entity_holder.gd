@@ -79,7 +79,6 @@ func request_instantiate_building(spawn_dict: Dictionary) ->void:
 		return;
 	instantiate_building.rpc(spawn_dict);
 
-
 ## Called via RPC from [method request_instantiate_building] after authority has checked validity
 ## Instantiates the building, uses the MapGrid metadata to validate request and then request MapGrid use the tiles. Logs what tiles are in use for freeing
 @rpc("authority", "call_local", "reliable")
@@ -110,7 +109,7 @@ func instantiate_building(spawn_dict: Dictionary) ->void:
 @rpc("authority", "call_local", "reliable")
 func instantiate_entity(spawn_dict: Dictionary, cmd: Dictionary) -> void: #Called in most scenarios, only builders need direct access to node for building
 	# Loading from disk is very slow in gameplay and we should preload all of these things ahead of time
-	var entity: Entity = load(spawn_dict["file_path"]).instantiate();
+	var entity: Entity = (load(spawn_dict["file_path"]) as PackedScene).instantiate();
 	var depot_cmd: Dictionary = GlobalConstants.SET_DEPOT_DICTIONARY.duplicate();
 	var depot_path: String
 	entity.team = spawn_dict["team"];
@@ -140,7 +139,7 @@ func instantiate_entity(spawn_dict: Dictionary, cmd: Dictionary) -> void: #Calle
 ## Assigns buildings to [member global_building_array] and units to [member global_unit_array] [br][br]
 ## Do not use map_grid tiles here due to the fact that we check that BEFORE node creation [br][br]
 ## Not an RPC, called inside of RPCs
-func register_building(building: Building, grid_tiles: Array) -> void:
+func register_building(building: Entity, grid_tiles: Array) -> void:
 	var entity_node_path: String
 	var player_id: int = building.color;
 	global_entity_array.append(building);
@@ -155,7 +154,7 @@ func register_building(building: Building, grid_tiles: Array) -> void:
 ## Calls [PlayerDataManager.push_new_unit] without doing an RPC since this is called already internal to an RPC
 ## Does NOT assign to Dictionary [member grid_dictionary] due to requiring grid_tiles data present in instantiate building[br][br]
 ## Not an RPC, called inside of RPCs
-func register_unit(unit: Unit) -> void:
+func register_unit(unit: Entity) -> void:
 	var entity_node_path: String
 	var player_id: int = unit.color;
 	global_entity_array.append(unit);
@@ -173,12 +172,13 @@ func register_entity(entity: Entity) -> void:
 	global_entity_array.append(entity);
 	add_child(entity);
 	# If the entity is a building, assign it to the map_grid and track it
-	if(entity is Building):
-		global_building_array.append(entity);
-		player_data_manager.push_new_building(player_id, entity.get_path());
-	elif(entity is Unit):
-		global_unit_array.append(entity);
-		player_data_manager.push_new_unit(player_id, entity.get_path());
+	match entity.entity_type:
+		GlobalConstants.EntityType.BUILDING:
+			global_building_array.append(entity);
+			player_data_manager.push_new_building(player_id, entity.get_path());
+		GlobalConstants.EntityType.UNIT:
+			global_unit_array.append(entity);
+			player_data_manager.push_new_unit(player_id, entity.get_path());
 
 ## Does this need to be called as an RPC? When does this get called
 @rpc("any_peer","call_local","reliable")
@@ -206,31 +206,27 @@ func remove_entity(entity_path: String) -> void:
 		if (entity == global_entity_array[i]):
 			global_entity_array.remove_at(i);
 			break;
-	if (entity is Unit):
-		for i: int in range(global_unit_array.size()-1,-1, -1):
-			if (entity == global_unit_array[i]):
-				global_unit_array.remove_at(i);
-				break;
-		player_data_manager.push_remove_unit(ent_color, entity_path);
-	elif(entity is Building):
-		## Remove them from the MapGrid
-		if(!grid_dictionary.has(entity_path)):
-			push_warning("Building was not in the grid? May be functionality later if buildings fly like terran!! :3")
-		var grid_tiles: Array = grid_dictionary[entity_path];
-		# We will break the array into variables to make the code clearer
-		var x_start: int = grid_tiles[0];
-		var z_start: int = grid_tiles[1];
-		var x_size: int = grid_tiles[2];
-		var z_size: int = grid_tiles[3];
-		map_grid.free_tiles(x_start,z_start,x_size,z_size);
-		# discard var to ignore warning on discarded return type
-		_n = grid_dictionary.erase(entity_path);
-		player_data_manager.push_remove_building(ent_color, entity_path);
-		#check to see if that was the last building and end game
-		# This can be done at the player data level as well?
-		if(is_multiplayer_authority()):
-			if(player_data_manager.player_data_dict[ent_color].building_arr.is_empty()):
-				player_lost.emit(ent_color); # Goes to game scene who calls player data manager
+	match entity.entity_type:
+		GlobalConstants.EntityType.UNIT:
+			for i: int in range(global_unit_array.size()-1,-1, -1):
+				if (entity == global_unit_array[i]):
+					global_unit_array.remove_at(i);
+					break;
+			player_data_manager.push_remove_unit(ent_color, entity_path);
+		GlobalConstants.EntityType.BUILDING:
+			## Tell the map_grid to remove the tiles from the specific entity, we dont actually need to pull it out here but whatever
+			## Remove them from the MapGrid
+			var grid_tiles: Array = grid_dictionary[entity_path];
+			# Free the tiles from the map grid
+			map_grid.free_tiles(grid_tiles[0],grid_tiles[1],grid_tiles[2],grid_tiles[3]);
+			# discard var to ignore warning on discarded return type
+			_n = grid_dictionary.erase(entity_path);
+			player_data_manager.push_remove_building(ent_color, entity_path);
+			# check to see if that was the last building and end game
+			# This can be done at the player data level as well?
+			if(is_multiplayer_authority()):
+				if(player_data_manager.player_data_dict[ent_color].building_arr.is_empty()):
+					player_lost.emit(ent_color); # Goes to game scene who calls player data manager
 	# Do we remove child or do we queue free or do we just let them be dead after their own animation?
 	entity.call_deferred("queue_free");
 

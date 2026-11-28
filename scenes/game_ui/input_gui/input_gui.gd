@@ -68,7 +68,6 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var entity: Entity
 	## Used to get rid of warning signs and explicity cast entity into type for scenarios
-	var building: Building;
 
 	# For opening the gui in a non game scene (backend work)
 	if(!command_controller):
@@ -82,17 +81,16 @@ func _process(_delta: float) -> void:
 	else:
 		selected_army_container.hide();
 	if(entity.entity_type == GlobalConstants.EntityType.BUILDING):
-		building = entity;
-		if(!building.is_constructed):
+		if(!entity.is_constructed):
 			build_box.hide();
 			stats_box.hide();
 			construction_box.show();
-			construction_bar.value = building.construction_value;
-			construction_bar.max_value = building.time_to_construct;
+			construction_bar.value = entity.construction_value;
+			construction_bar.max_value = entity.time_to_construct;
 			return;
-		elif(!building.unit_trainer_component.build_item.is_empty()):
+		elif(!entity.unit_trainer_component.build_item.is_empty()):
 			#placeholder function
-			update_build_label(building);
+			update_build_label(entity);
 			# TODO only update the textures when we see something has changed (the number being built is not the same as the number we had last frame)
 			return;
 		else:
@@ -162,16 +160,9 @@ func init_cmd_gui(entity: Entity) ->void:
 		else:
 			cmd_gui_arr[i].update_data(cmd_dict[i])
 
-func init_build_label(building:Building) ->void:
-	if building.building_type.has(GlobalConstants.BuildingType.RESEARCH):
-		pass;
-	elif building.building_type.has(GlobalConstants.BuildingType.TRAINING):
-		pass;
-
-
 ## @experimental: This is a placeholder function for when we update the word in the GUI [br]
 ## To specifically say if this is research or a unit training, small QOL change
-func update_build_label(building: Building) ->void:
+func update_build_label(building: Entity) ->void:
 	var text: Texture2D
 	var unit_trainer_component: UnitTrainerComponent = building.unit_trainer_component;
 	var slot: BuildSlot;
@@ -235,16 +226,7 @@ func on_deselected_signal() ->void:
 
 func on_selected_signal(entity: Entity) ->void:
 	var text: Texture2D
-	## Used to get rid of warning signs and explicity cast entity into type for scenarios
-	var building: Building;
-	var unit_trainer_component: UnitTrainerComponent;
 	var slot: BuildSlot;
-	## Used to get rid of warning signs and explicity cast entity into type for scenarios
-	var unit: Unit;
-	var cmd_dict: Dictionary[int, Dictionary]
-	if(!entity):
-		clear_ui();
-		return;
 	# Update Entity Information
 	init_entity_info_box(entity);
 	# Show standard information
@@ -255,9 +237,7 @@ func on_selected_signal(entity: Entity) ->void:
 	):
 		clear_cmd_gui();
 		return;
-	# Update CommandGUI
-	if ("cmd_dict" in entity):
-		update_cmd_gui(entity);
+	update_cmd_gui(entity);
 	# If we have more than 1 unit selected, show group selection and thats it
 	if (command_controller.selected.size() > 1):
 		selected_army_container.show();
@@ -273,32 +253,29 @@ func on_selected_signal(entity: Entity) ->void:
 		selected_army_container.hide();
 		#show individual unit name and data
 	if(entity.entity_type == GlobalConstants.EntityType.BUILDING):
-		building = entity;
-		construction_bar.max_value = building.time_to_construct;
 		# All buildings currently have a unit trainer component
-		unit_trainer_component = building.unit_trainer_component;
-		if(!building.is_constructed):
+		if(!entity.is_constructed):
 			# Show construction progress
 			build_box.hide();
-			construction_bar.value = building.construction_value;
-			construction_bar.max_value = building.time_to_construct;
-		elif(!unit_trainer_component.build_item.is_empty()):
+			construction_bar.value = entity.construction_value;
+			construction_bar.max_value = entity.time_to_construct;
+		elif(!entity.unit_trainer_component.build_item.is_empty()):
 			# Show build control
 			build_box.show();
 			# Hide being constructed control
 			# Hide stats box
 			stats_box.hide();
 			if(!build_slot.has_texture()):
-				text = load(unit_trainer_component.build_item["sprite_path"]);
+				text = load(entity.unit_trainer_component.build_item["sprite_path"]);
 				build_slot.update_texture(text)
-			build_progress_bar.max_value = unit_trainer_component.build_time;
-			build_progress_bar.value = unit_trainer_component.build_progress;
-			update_build_label(building)
+			build_progress_bar.max_value = entity.unit_trainer_component.build_time;
+			build_progress_bar.value = entity.unit_trainer_component.build_progress;
+			update_build_label(entity)
 			build_queue_container.show();
 			for i: int in build_slot_arr.size():
 				slot = build_slot_arr[i];
-				if(i < unit_trainer_component.build_queue.size()):
-					text = load(unit_trainer_component.build_queue[i]["sprite_path"])
+				if(i < entity.unit_trainer_component.build_queue.size()):
+					text = load(entity.unit_trainer_component.build_queue[i]["sprite_path"])
 					slot.update_texture(text);
 					#set button
 				else:

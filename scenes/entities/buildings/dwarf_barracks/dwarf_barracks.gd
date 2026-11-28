@@ -1,5 +1,5 @@
 class_name Barracks
-extends Building
+extends Entity
 @onready var mesh_node: Node3D = $MeshNode
 @onready var col: CollisionShape3D = $MainCol
 var action_log: ActionLog = preload("uid://wgm62a18h2ce")
@@ -28,12 +28,12 @@ func _ready() -> void:
 	if(!is_constructed):
 		entity_mesh.mesh = DB_UNBUILT;
 		mesh_node.position.y = (DB_UNBUILT.size.y / 2);
-		col.shape.size = entity_mesh.mesh.size;
+		(col.shape as BoxShape3D).size = DB_UNBUILT.size;
 		col.position = mesh_node.position;
 	else:
 		entity_mesh.mesh = DB_BUILT;
 		mesh_node.position.y = (DB_BUILT.size.y / 2);
-		col.shape.size = entity_mesh.mesh.size;
+		(col.shape as BoxShape3D).size = DB_BUILT.size;
 		col.position = mesh_node.position;
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -45,13 +45,12 @@ func _process(delta: float) -> void:
 			is_constructed = true;
 			entity_mesh.mesh = DB_BUILT;
 			mesh_node.position.y = (DB_BUILT.size.y / 2);
-			col.shape.size = entity_mesh.mesh.size;
+			(col.shape as BoxShape3D).size = DB_BUILT.size;
 			col.position = mesh_node.position;
 	if (!is_multiplayer_authority()):
 		return;
 	unit_trainer_component.build(delta)
 
-# This is the only real logic in the script
 @rpc("any_peer","call_local","reliable")
 func request_command(cmd_data: Dictionary) -> void:
 	var cost_arr: Array;
@@ -101,3 +100,24 @@ func request_command(cmd_data: Dictionary) -> void:
 			if(!cmd_data.has("int")):
 				return;
 			unit_trainer_component.cancel_build(cmd_data["int"]);
+
+@rpc("authority", "call_local", "reliable")
+func take_damage(damage_int: int) -> void:
+	var dmg_taken: int = damage_int - armor;
+	health -= dmg_taken;
+	if (health <= 0):
+		health = 0;
+		is_alive = false;
+		# Call death animation play across network?
+		#anim.play("RESET");
+		# Set up dying state
+		if(is_multiplayer_authority()):
+			#refund command queue
+			# If it is the build item in progress
+			player_data_manager.refund_resources(color, unit_trainer_component.build_item["cost"])
+			unit_trainer_component.build_item = {};
+			for i: int in unit_trainer_component.build_queue.size():
+				player_data_manager.refund_resources(color, unit_trainer_component.build_queue[i]["cost"])
+			unit_trainer_component.build_queue.clear();
+			entity_holder.request_remove_entity(get_path())
+	health_component.health_bar.value = health;

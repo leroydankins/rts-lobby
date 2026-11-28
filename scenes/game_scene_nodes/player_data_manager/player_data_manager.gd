@@ -64,7 +64,6 @@ const IS_CPU_KEY: String = "player_is_cpu";
 func initialize_local_start(player_id: int) ->void:
 	local_id = player_id
 	if player_data_dict.has(player_id):
-		print("we had a local player in the player data dict!");
 		local_player_added.emit(player_data_dict[player_id])
 
 ######################## PLAYER DATA OBJECT VERSIONS
@@ -185,7 +184,6 @@ func push_new_player(data: Dictionary) ->void:
 		team, peer_id, is_cpu, minerals, gas
 		)
 	player_data_dict[player_id] = new_player;
-	print(player_data_dict.keys(), "are the keys to the playerdata objects!")
 
 
 @rpc("authority", "call_local", "reliable")
@@ -221,7 +219,7 @@ func push_player_lost(player_id: int) ->void:
 @rpc("authority", "call_local", "reliable")
 func push_new_unit(player_id:int, node_path: String) ->void:
 	var player: PlayerData = player_data_dict[player_id]
-	var unit: Unit;
+	var unit: Entity;
 	if (!has_node(node_path)):
 		return;
 	unit = get_node(node_path)
@@ -231,15 +229,12 @@ func push_new_unit(player_id:int, node_path: String) ->void:
 ## Gets called outside of RPC without request method when removing units in [EntityHolder]
 @rpc("authority", "call_local", "reliable")
 func push_remove_unit(player_id:int, node_path: String) ->void:
-	var unit: Unit;
-	var player_data: PlayerData;
-	if (!is_multiplayer_authority()):
-		return;
-	if (!player_data_dict.has(player_id)):
-		push_error("request_new_unit: Unable to update, requested data change on non-existant player")
-		return;
-	unit = get_node(node_path);
-	player_data = player_data_dict[player_id];
+	var unit: Entity = get_node(node_path);
+	var player_data: PlayerData = player_data_dict[player_id];
+	# Not sure this will happen?
+	#if (!player_data_dict.has(player_id)):
+	#	push_error("request_new_unit: Unable to update, requested data change on non-existant player")
+	#	return;
 	player_data.remove_unit(unit);
 
 
@@ -247,7 +242,7 @@ func push_remove_unit(player_id:int, node_path: String) ->void:
 @rpc("authority", "call_local", "reliable")
 func push_new_building(player_id:int, node_path: String) ->void:
 	var player: PlayerData = player_data_dict[player_id]
-	var building: Building;
+	var building: Entity;
 	if (!has_node(node_path)):
 		return;
 	building = get_node(node_path)
@@ -256,17 +251,18 @@ func push_new_building(player_id:int, node_path: String) ->void:
 ## Gets called outside of RPC without request method when removing buildings in [EntityHolder]
 @rpc("authority", "call_local", "reliable")
 func push_remove_building(player_id:int, node_path: String) ->void:
-	var building: Building;
-	var player_data: PlayerData;
-	if (!is_multiplayer_authority()):
-		return;
-	if (!player_data_dict.has(player_id)):
-		push_error("request_new_unit: Unable to update, requested data change on non-existant player")
-		return;
-		var unit: Unit;
-	building = get_node(node_path);
-	player_data = player_data_dict[player_id];
-	player_data.remove_building(building);
+	var unit: Entity = get_node(node_path);
+	var player_data: PlayerData = player_data_dict[player_id];
+	# Not sure this will happen?
+	#if (!player_data_dict.has(player_id)):
+	#	push_error("request_new_unit: Unable to update, requested data change on non-existant player")
+	#	return;
+	player_data.remove_unit(unit);
+
+func push_remove_entity(player_id:int, node_path: String) ->void:
+	# Get the entity node
+	var entity: Entity = get_node(node_path);
+	player_data_dict[player_id].remove_entity(entity);
 
 #########################################################################################################
 #############################################  OLD DICTIONARY VERSIONS
@@ -357,12 +353,11 @@ func refund_resources(player_id: int, cost_arr: Array) ->void:
 
 # check which resource to supply in this scenario, different than spend or refund
 func gain_resources(player_id: int, cost_arr: Array) ->void:
-	var amt: int = cost_arr[0];
 	# slot 0 is amount, slot 1 is resource type
 	match(cost_arr[1]):
 		GlobalConstants.ResourceType.MINERAL:
-			request_mineral_update.rpc(player_id,amt)
+			request_mineral_update.rpc(player_id,cost_arr[0])
 			return;
 		GlobalConstants.ResourceType.GAS:
-			request_gas_update.rpc(player_id,amt)
+			request_gas_update.rpc(player_id,cost_arr[0])
 			return;

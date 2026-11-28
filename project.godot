@@ -32,6 +32,7 @@ gdscript/warnings/inferred_declaration=2
 gdscript/warnings/unsafe_property_access=1
 gdscript/warnings/unsafe_method_access=1
 gdscript/warnings/return_value_discarded=1
+gdscript/warnings/onready_with_export=1
 
 [display]
 
@@ -42,7 +43,6 @@ window/size/mode=3
 [file_customization]
 
 folder_colors={
-"res://TODO/": "purple",
 "res://_deprecated/": "gray",
 "res://addons/": "gray",
 "res://assets/": "orange",
